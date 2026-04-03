@@ -1,4 +1,5 @@
-{ config, pkgs, modulesPath, ... }: {
+{ modulesPath }:
+{
 
   imports = [
     "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
@@ -6,5 +7,4 @@
     ./common-gui.nix
   ];
   networking.hostName = "der-geraet";
-  networking.wireless.enable = false;
 }

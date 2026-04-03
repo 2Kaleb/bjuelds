@@ -1,0 +1,87 @@
+{ pkgs, ... }:
+
+{
+  imports = [
+    ./common-cli.nix
+    ./common-gui.nix
+    ./gaming.nix
+  ];
+  environment.systemPackages = with pkgs; [
+    davinci-resolve
+    clinfo
+  ];
+  environment.variables = {
+    RUSTICL_ENABLE = "radeonsi"; # # Enables Rusticl (OpenCL) support for davinci-resolve
+  };
+  hardware = {
+    amdgpu.opencl.enable = true; # adds    pkgs.rocmPackages.clr pkgs.rocmPackages.clr.icd
+    graphics = {
+      extraPackages = with pkgs; [
+        mesa.opencl # Enables Rusticl (OpenCL) support
+      ];
+    };
+    sane = {
+      enable = true;
+      extraBackends = with pkgs; [ epkowa ];
+    };
+  };
+  networking = {
+    hostName = "bjueld-da";
+  };
+  networking.interfaces."enp8s0".wakeOnLan.enable = true;
+  programs.virt-manager.enable = true;
+  virtualisation.libvirtd = {
+    enable = true;
+    qemu.package = pkgs.qemu_kvm;
+  };
+  users.users.kdebre.extraGroups = [ "libvirtd" ];
+
+  fileSystems = {
+    "/" = {
+      device = "/dev/nvme0n1p5";
+      fsType = "ext4";
+    };
+    "/boot" = {
+      device = "/dev/nvme0n1p1";
+      fsType = "vfat";
+      options = [
+        "fmask=0077"
+        "dmask=0077"
+      ];
+    };
+    "/home/kdebre/mnt/Games" = {
+      device = "/dev/nvme0n1p6";
+      fsType = "btrfs";
+      options = [ "subvol=Games" ];
+    };
+    "/home/kdebre/mnt/Data" = {
+      device = "/dev/nvme0n1p6";
+      fsType = "btrfs";
+      options = [
+        "noauto"
+        "subvol=Data"
+      ];
+    };
+    "/home/kdebre/mnt/NTFS" = {
+      device = "/dev/nvme0n1p7";
+      fsType = "ntfs3";
+      options = [ "noauto" ];
+    };
+    "/home/kdebre/mnt/copyparty" = {
+      device = "https://copyparty.kalebdebre.de";
+      fsType = "davfs";
+      options = [
+        "user"
+        "noauto"
+      ];
+    };
+  };
+
+  boot = {
+    kernelModules = [ "kvm-amd" ];
+    supportedFilesystems = [ "ntfs" ];
+  };
+
+  system.stateVersion = "24.05";
+
+}

@@ -11,9 +11,9 @@
     furmark
     unigine-superposition
     geekbench
-    kdiskmark
-    fio
-    speedtest-cli
+    # kdiskmark
+    # fio
+    librespeed-cli
     # ookla-speedtest
     smartmontools
   ];

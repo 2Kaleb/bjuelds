@@ -1,35 +1,56 @@
 {
-  config,
   lib,
   pkgs,
+  pkgs-unstable,
   ...
 }:
 
 {
+nix.optimise.automatic = true;
+nix.optimise.dates = [ "03:45" ];
   nixpkgs.config.allowUnfree = true;
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
   ];
-  nix.settings.auto-optimise-store = true;
-  virtualisation.docker.enable = true;
-  virtualisation.podman.enable = true;
-  networking.networkmanager.enable = true;
+  boot = {
+    kernelPackages = pkgs.linuxPackages_latest;
+    loader = {
+      systemd-boot = {
+        enable = true;
+        edk2-uefi-shell.enable = true;
+      };
+      efi.canTouchEfiVariables = true;
+      timeout = 30;
+    };
+  };
+  networking = {
+    nftables.enable = true;
+    networkmanager = {
+      enable = true;
+      plugins = with pkgs; [ networkmanager-openconnect ];
+    };
+  };
   hardware = {
     enableAllFirmware = true;
     cpu.amd.updateMicrocode = true;
     cpu.intel.updateMicrocode = true;
   };
+  services.fwupd.enable = true;
+  services.udisks2.enable = true;
   services.getty.autologinUser = lib.mkForce "kdebre";
   services.openssh = {
     enable = true;
     settings = {
       PasswordAuthentication = false;
-      X11Forwarding = true;
     };
   };
-  services.tailscale.enable = true;
-  networking.networkmanager.enable = true;
+  services.davfs2.enable = true;
+  services.tailscale = {
+    enable = true;
+    # openFirewall = false; # UDP 41641
+    useRoutingFeatures = "client";
+  };
 
   time.timeZone = "Europe/Berlin";
 
@@ -55,10 +76,7 @@
     extraGroups = [
       "networkmanager"
       "wheel"
-      "libvirtd"
-      "seat"
-      "podman"
-      "docker"
+      "davfs2"
     ];
   };
 
