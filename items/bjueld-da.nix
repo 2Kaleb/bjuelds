@@ -11,7 +11,7 @@
   home.packages = with pkgs; [
     naps2
     immich-go
-    immich-cli
+    ausweisapp
   ];
 
   services.shikane.settings.profile = [

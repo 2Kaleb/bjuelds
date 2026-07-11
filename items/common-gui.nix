@@ -9,37 +9,34 @@
     wlr-randr
     wofi-emoji
     pwvucontrol
-    qpwgraph
     catppuccin-cursors.latteDark
     nemo
     kdePackages.ark
     gnome-disk-utility
-    baobab
     networkmanagerapplet
     qimgv
-    # anki-bin
+    mpv
     jellyfin-desktop
-    jellyfin-rpc
     thunderbird
     ungoogled-chromium
-    trayscale
     pkgs-unstable.karere
     mousam
-    mpv
-    pkgs-unstable.dorion
+    equibop
   ];
 
   wayland.windowManager = {
     wayfire = {
       enable = true;
+      package = pkgs-unstable.wayfire;
       systemd.enable = true;
-      plugins = with pkgs.wayfirePlugins; [
-        wcm
-        wf-shell
-        wayfire-plugins-extra
-      ];
+      # plugins = with wayfirePlugins; [
+      #   wcm
+      #   wf-shell
+      #   wayfire-plugins-extra
+      # ];
       wf-shell = {
         enable = true;
+        # package=pkgs-unstable.wayfirePlugins.wf-shell;
         settings.background = {
           image = "/etc/nixos/items/wallpaper";
           preserve_aspect = 0;
@@ -121,7 +118,7 @@
           with_win_9 = "<super> <shift> KEY_9";
         };
         window-rules = {
-          Dorion = ''on created if title contains "Dorion" start_on_output "HDMI-A-1"'';
+          # zed = ''on created if title contains "zed" start_on_output "HDMI-A-1"'';
         };
       };
     };
@@ -155,22 +152,15 @@
         daemonize = true;
       };
     };
-    librewolf = {
-      enable = true;
-    };
     fuzzel.enable = true;
     sioyek = {
       enable = true;
     };
-    vesktop.enable = true;
     zed-editor = {
       enable = true;
       package = pkgs-unstable.zed-editor;
       extraPackages = with pkgs; [
-        nil
         zed-discord-presence
-        nodejs-slim
-        copilot-language-server
       ];
       extensions = [
         "nix"

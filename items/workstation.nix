@@ -15,26 +15,17 @@
     onlyoffice-desktopeditors
     xournalpp
     rnote
-    # github-desktop
-    # miktex
-    # texstudio
+    miktex
     obsidian
     trilium-desktop
     pympress
     typst
     losslesscut-bin
+    uxplay
+    pdfpc
+    marktext
   ];
 
-  # home.sessionVariables = {
-  #   WLR_RENDERER = "vulkan";
-  #   # MANGOHUD = 1;
-  # };
-  # wayland.windowManager.wayfire.settings = {
-  #   "output:HDMI-A-1".icc_profile =
-  #     /home/kdebre/.color/icc/sRGBColorSpaceProfile.icm;
-  #   "output:HDMI-A-2".icc_profile =
-  #     /home/kdebre/.color/icc/sRGBColorSpaceProfile.icm;
-  # };
   services.shikane.settings.profile = [
     {
       name = "workstation";
@@ -43,7 +34,7 @@
           enable = true;
           search = [
             "m=EV2456"
-          ]; 
+          ];
           position = "0,0";
         }
         {
@@ -78,4 +69,5 @@
       ];
     }
   ];
+
 }

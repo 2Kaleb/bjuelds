@@ -110,13 +110,13 @@
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
-                users.kdebre = import ./items/workstation.nix;
                 extraSpecialArgs = {
                   pkgs-unstable = import nixpkgs-unstable {
                     config.allowUnfree = true;
                     inherit system;
                   };
                 };
+                users.kdebre = import ./items/workstation.nix;
               };
             }
           ];
@@ -134,8 +134,6 @@
           modules = [
             ./bjuelds/vps.nix
             disko.nixosModules.disko
-            # "${nixpkgs-unstable}/nixos/modules/services/misc/shoko.nix"
-            # nixpkgs-unstable.nixosModules.services.misc.shoko
             home-manager.nixosModules.home-manager
             copyparty.nixosModules.default
             {
@@ -165,7 +163,6 @@
           };
           modules = [
             ./bjuelds/htpc.nix
-            "${nixpkgs-unstable}/nixos/modules/services/misc/shoko.nix"
             home-manager.nixosModules.home-manager
             {
               home-manager = {

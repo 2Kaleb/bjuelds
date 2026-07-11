@@ -49,32 +49,74 @@
   #     }];
   #   };
   # };
+  #     pihole-ftl.enable = false;
+  #     pihole-web = {
+  #       enable = false;
+  #       ports = [ 2346 ];
+  #     };
+  # plausible = {
+  # enable = false;
+  # server.baseUrl = "https://plausible.kalebdebre.de";
+  # server.secretKeybaseFile = "/home/kdebre/.secret-plausible";
+  # };
 
   services = {
-    gitea={
-enable=true
-};
+    # glance.enable = true;
+    # freshrss.enable = true;
+    # miniflux.enable = true;
+    # rss2email.enable = true;
+    goeland = {
+      enable = true;
+      schedule = "12h";
+      settings = {
+        run-at-startup = true;
+        email = {
+          host = "smtp.web.de";
+          port = 465;
+          username = "kalebdebre";
+          password_file = /home/kdebre/.secret-goeland;
+        };
+        sources = {
+          mydealz = {
+            url = "https://www.mydealz.de/rss/gruppe/smartwatch";
+            type = "feed";
+          };
+        };
+        pipes = {
+          mydealz = {
+            disabled = false;
+            source = "mydealz";
+            destination = "email";
+            email_from = "mydealz <nicht-antworten@mydealz.de>";
+            email_to = [
+              "kalebdebre@web.de"
+              "debre@t-online.de"
+            ];
+          };
+        };
+      };
+    };
+    rsshub = {
+      enable = true;
+    };
+    gitea = {
+      enable = true;
+      settings = {
+        # server.ROOT_URL = "https://gitea.kalebdebre.de";
+        # server.HTTP_PORT = 3000;
+      };
+    };
     trilium-server = {
       enable = true;
       port = 8394;
       host = "127.0.0.1";
       noBackup = true;
     };
-    pihole-ftl.enable = false;
-    pihole-web = {
-      enable = false;
-      ports = [ 2346 ];
-    };
     gotify = {
       enable = true;
       environment = {
         GOTIFY_SERVER_PORT = 8001;
       };
-    };
-    plausible = {
-      enable = false;
-      server.baseUrl = "https://plausible.kalebdebre.de";
-      server.secretKeybaseFile = "/home/kdebre/.secret-plausible";
     };
     copyparty = {
       enable = true;
@@ -186,6 +228,12 @@ enable=true
       virtualHosts."tierlist.kalebdebre.de".extraConfig = ''
         root * /srv/tierlist
         file_server
+      '';
+      virtualHosts."gitea.kalebdebre.de".extraConfig = ''
+        reverse_proxy localhost:3000
+      '';
+      virtualHosts."rsshub.kalebdebre.de".extraConfig = ''
+        reverse_proxy localhost:1200
       '';
       virtualHosts."trilium.kalebdebre.de".extraConfig = ''
         reverse_proxy localhost:8394

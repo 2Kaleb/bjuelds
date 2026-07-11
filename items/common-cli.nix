@@ -6,22 +6,31 @@
 }:
 {
 
-  home.username = "kdebre";
-  home.homeDirectory = "/home/kdebre";
-  home.packages = with pkgs; [
-    himalaya
-    isd
-    ncdu
-    # dua
-    # duf
-    # gdu
-    # dust
-    clock-rs
-    wego
-    librespeed-cli
-    rustscan
-    immich-go
-  ];
+  home = {
+    username = "kdebre";
+    homeDirectory = "/home/kdebre";
+    packages = with pkgs; [
+      himalaya
+      isd
+      ncdu
+      clock-rs
+      librespeed-cli
+      rustscan
+      immich-go
+      #################
+      neovim
+      nil
+      nixfmt
+      lua-language-server
+      stylua
+      nodejs-slim
+      ripgrep
+    ];
+    sessionVariables = {
+      EDITOR = "nvim";
+      VISUAL = "nvim";
+    };
+  };
 
   accounts.email.accounts."tu-darmstadt.de" = {
     primary = true;
@@ -78,18 +87,18 @@
         };
       };
     };
-    neovim = {
-      enable = true;
-      defaultEditor = true;
-      extraPackages = with pkgs; [
-        nil
-        nixfmt
-        lua-language-server
-        stylua
-        nodejs-slim
-        ripgrep
-      ];
-    };
+    # neovim = {
+    #   enable = true;
+    #   defaultEditor = true;
+    #   extraPackages = with pkgs; [
+    #     nil
+    #     nixfmt
+    #     lua-language-server
+    #     stylua
+    #     nodejs-slim
+    #     ripgrep
+    #   ];
+    # };
     bat = {
       enable = true;
       config.style = "header";
@@ -165,10 +174,10 @@
         show_cpu_temperature = 1;
         sort_key = 39;
         sort_direction = -1;
-        show_merged_command=1;
-        header_margin=0;
-        highlight_changes=1;
-        highlight_changes_delay_secs=5;
+        show_merged_command = 1;
+        header_margin = 0;
+        highlight_changes = 1;
+        highlight_changes_delay_secs = 5;
       }
       // (
         with config.lib.htop;
@@ -192,9 +201,9 @@
     };
     lazygit.enable = true;
     tealdeer.enable = true;
-    yazi={
-enable = true;
-};
+    yazi = {
+      enable = true;
+    };
     zellij = {
       enable = true;
       package = pkgs-unstable.zellij;
@@ -220,7 +229,7 @@ enable = true;
   };
 
   # home.stateVersion = "24.11";
-    home.stateVersion ="26.05";
+  home.stateVersion = "26.05";
 
   programs.home-manager.enable = true;
 }

@@ -8,13 +8,13 @@
 
   networking.hostName = "bjueld-of";
 
+  services.lact.enable = true;
   services = {
     avahi = {
       enable = true;
       nssmdns4 = true;
       openFirewall = true;
     };
-    lact.enable = true;
     printing = {
       enable = true;
       drivers = with pkgs; [
@@ -103,7 +103,7 @@
     3240 # USBip
   ];
   boot = {
-    extraModulePackages = with pkgs.linuxPackages_latest; [ usbip ];
+    # extraModulePackages = with pkgs.linuxPackages_latest; [ usbip ];
     kernelModules = [
       "vhci_hcd"
       "usbip_host"

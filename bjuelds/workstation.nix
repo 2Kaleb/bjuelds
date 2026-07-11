@@ -6,15 +6,15 @@
     ./common-gui.nix
   ];
 
-  services={
-lact.enable=true;
-printing = {
-    enable = true;
-    drivers = with pkgs; [
-      hplip
-    ];
+  services = {
+    lact.enable = true;
+    printing = {
+      enable = true;
+      drivers = with pkgs; [
+        hplip
+      ];
+    };
   };
-};
 
   networking.hostName = "workstation";
 

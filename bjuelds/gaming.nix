@@ -63,8 +63,6 @@
     extraPackages = with pkgs; [
       gamescope
       protonplus
-      lsfg-vk
-      lsfg-vk-ui
     ];
     # package = pkgs.steam.override {
     #   extraEnv = {

@@ -46,6 +46,66 @@
     LIBVA_DRIVER_NAME = "iHD";
   };
 
+  # fileSystems = {
+  #   "/boot" = {
+  #     device = "/dev/sda1";
+  #     fsType = "vfat";
+  #     options = [
+  #       "fmask=0022"
+  #       "dmask=0022"
+  #     ];
+  #   };
+  #   "/" = {
+  #     device = "/dev/sda2";
+  #     fsType = "btrfs";
+  #     options = [
+  #       "compress=zstd"
+  #       "subvol=root"
+  #     ];
+  #   };
+  #
+  #   "/home" = {
+  #     device = "/dev/sda2";
+  #     fsType = "btrfs";
+  #     options = [
+  #       "compress=zstd"
+  #       "subvol=home"
+  #     ];
+  #   };
+  #
+  #   "/nix" = {
+  #     device = "/dev/sda2";
+  #     fsType = "btrfs";
+  #     options = [
+  #       "compress=zstd"
+  #       "subvol=nix"
+  #       "noatime"
+  #     ];
+  #   };
+  #   "/swap" = {
+  #     device = "/dev/sda2";
+  #     fsType = "btrfs";
+  #     options = [
+  #       "noatime"
+  #       "subvol=swap"
+  #     ];
+  #   };
+  #   "/home/kdebre/mnt/copyparty" = {
+  #     device = "https://copyparty.kalebdebre.de";
+  #     fsType = "davfs";
+  #     options = [
+  #       "user"
+  #       "noauto"
+  #     ];
+  #   };
+  # };
+
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      size = 4 * 1024;
+    }
+  ];
   fileSystems."/" = {
     device = "/dev/disk/by-id/ata-INTENSO_FD07075B1E1200145487-part2";
     fsType = "ext4";
@@ -66,12 +126,6 @@
       "compress=zstd:3"
     ];
   };
-  swapDevices = [
-    {
-      device = "/var/lib/swapfile";
-      size = 8 * 1024;
-    }
-  ];
 
   boot = {
     # kernelParams = [ "i915.enable_guc=2" ];

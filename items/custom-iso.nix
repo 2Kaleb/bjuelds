@@ -6,6 +6,7 @@
     ./common-gui.nix
   ];
   home.packages = with pkgs; [
+    baobab
     czkawka
     gparted
     furmark
@@ -14,7 +15,7 @@
     # kdiskmark
     # fio
     librespeed-cli
-    # ookla-speedtest
     smartmontools
+    mediawriter
   ];
 }

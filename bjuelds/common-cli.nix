@@ -1,13 +1,8 @@
-{
-  lib,
-  pkgs,
-  pkgs-unstable,
-  ...
-}:
+{ pkgs, lib, ... }:
 
 {
-nix.optimise.automatic = true;
-nix.optimise.dates = [ "03:45" ];
+  nix.optimise.automatic = true;
+  nix.optimise.dates = [ "03:45" ];
   nixpkgs.config.allowUnfree = true;
   nix.settings.experimental-features = [
     "nix-command"
@@ -77,6 +72,7 @@ nix.optimise.dates = [ "03:45" ];
       "networkmanager"
       "wheel"
       "davfs2"
+      "seat"
     ];
   };
 

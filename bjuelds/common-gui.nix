@@ -1,17 +1,33 @@
 { pkgs, ... }: {
 
-  environment.pathsToLink =
-    [ "/share/applications" "/share/xdg-desktop-portal" ]; # screencast fix
+  environment.pathsToLink = [
+    "/share/applications"
+    "/share/xdg-desktop-portal"
+  ]; # screencast fix
+  # services #
   services.seatd.enable = true;
-  security.pam.services.swaylock = { };
   services.gvfs.enable = true;
-  security.polkit.enable = true;
-  security.soteria.enable = true; # polkit agent for wayland
   services.pipewire = {
     enable = true;
+    alsa.enable = true;
+    pulse.enable = true;
+    # jack.enable = true;
     wireplumber.enable = true;
   };
   services.dbus.implementation = "broker";
+  services.displayManager = {
+    enable = true;
+    defaultSession = "wayfire-uwsm";
+    autologin.user = "kdebre";
+    cosmic-greeter = {
+      enable = true;
+    };
+  };
+  # Securtiy #
+  security.pam.services.swaylock = { };
+  security.polkit.enable = true;
+  security.soteria.enable = true; # polkit agent for wayland
+  security.rtkit.enable = true;
 
   xdg.terminal-exec = {
     enable = true;
@@ -27,7 +43,6 @@
 
   programs.dconf.enable = true; # needed for GTK
 
-  users.users.kdebre.extraGroups = [ "seat" ];
   programs.uwsm = {
     enable = true;
     waylandCompositors = {

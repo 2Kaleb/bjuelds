@@ -4,14 +4,18 @@
   home.packages = with pkgs; [
     streamlink-twitch-gui-bin
     streamlink
-    chatterino2
+    mpv
     piper
     moonlight-qt
     dolphin-emu
     lutris
+    edopro
+    lsfg-vk
+    lsfg-vk-ui
   ];
 
   programs = {
+    lutris.enable = false; # lots of packages
     mangohud = {
       enable = true;
       settings = {
@@ -43,19 +47,15 @@
         toggle_preset = "Shift_R+F10";
       };
     };
-    lutris.enable = false; # lots of packages
     obs-studio = {
       enable = true;
       plugins = with pkgs.obs-studio-plugins; [
-        # wlrobs
-        # obs-vkcapture
-        # input-overlay
         advanced-scene-switcher
         obs-pipewire-audio-capture
-        # obs-gstreamer
       ];
     };
   };
+
   xdg.desktopEntries = {
     "com.obsproject.Studio" = {
       name = "OBS Studio";
@@ -73,4 +73,5 @@
       # startupWMClass = "obs";
     };
   };
+
 }
