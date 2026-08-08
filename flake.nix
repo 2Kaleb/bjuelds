@@ -17,6 +17,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     copyparty.url = "github:9001/copyparty";
+    yamtrack.url = "github:dav-wolff/nixpkgs/yamtrack";
+  moonshine.url = "github:hgaiser/moonshine";
   };
 
   outputs =
@@ -27,22 +29,19 @@
       home-manager,
       disko,
       copyparty,
+    moonshine,
+      yamtrack,
     }:
     let
       system = "aarch64-linux";
       pkgs = import nixpkgs { inherit system; };
       pkgs-unstable = import nixpkgs-unstable { inherit system; };
-    in
-    {
+    in {
       homeConfigurations = {
         "kdebre" = home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
-          extraSpecialArgs = {
-            inherit pkgs-unstable;
-          };
-          modules = [
-            ./items/google-trogdor.nix
-          ];
+          extraSpecialArgs = { inherit pkgs-unstable; };
+          modules = [ ./items/google-trogdor.nix ];
         };
       };
       nixosConfigurations = {
@@ -50,6 +49,7 @@
         bjueld-da = nixpkgs.lib.nixosSystem rec {
           system = "x86_64-linux";
           specialArgs = {
+            inherit moonshine;
             pkgs-unstable = import nixpkgs-unstable {
               config.allowUnfree = true;
               inherit system;
@@ -152,14 +152,16 @@
             }
           ];
         };
-
+      
         htpc = nixpkgs.lib.nixosSystem rec {
           system = "x86_64-linux";
           specialArgs = {
+            inherit yamtrack;
             pkgs-unstable = import nixpkgs-unstable {
               config.allowUnfree = true;
               inherit system;
             };
+            # track= import yamtrack { inherit system};
           };
           modules = [
             ./bjuelds/htpc.nix

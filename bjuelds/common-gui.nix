@@ -1,9 +1,7 @@
 { pkgs, ... }: {
 
-  environment.pathsToLink = [
-    "/share/applications"
-    "/share/xdg-desktop-portal"
-  ]; # screencast fix
+  environment.pathsToLink =
+    [ "/share/applications" "/share/xdg-desktop-portal" ]; # screencast fix
   # services #
   services.seatd.enable = true;
   services.gvfs.enable = true;
@@ -15,14 +13,20 @@
     wireplumber.enable = true;
   };
   services.dbus.implementation = "broker";
-  services.displayManager = {
+  services.greetd = {
     enable = true;
-    defaultSession = "wayfire-uwsm";
-    autologin.user = "kdebre";
-    cosmic-greeter = {
-      enable = true;
+    settings = rec {
+    # settings = {
+      initial_session = {
+        command = "${pkgs.uwsm}/bin/uwsm start default";
+        user = "kdebre";
+      };
+      default_session = initial_session;
     };
   };
+    nixpkgs.config.permittedInsecurePackages = [
+                "electron-40.10.5"
+              ];
   # Securtiy #
   security.pam.services.swaylock = { };
   security.polkit.enable = true;

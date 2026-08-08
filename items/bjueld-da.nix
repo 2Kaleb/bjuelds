@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs,pkgs-unstable, ... }:
 
 {
   imports = [
@@ -12,6 +12,8 @@
     naps2
     immich-go
     ausweisapp
+    fusee-nano
+    pkgs-unstable.llama-cpp-rocm
   ];
 
   services.shikane.settings.profile = [

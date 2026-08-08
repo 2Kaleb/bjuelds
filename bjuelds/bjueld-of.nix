@@ -102,6 +102,7 @@
   networking.firewall.allowedTCPPorts = [
     3240 # USBip
   ];
+
   boot = {
     # extraModulePackages = with pkgs.linuxPackages_latest; [ usbip ];
     kernelModules = [

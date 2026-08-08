@@ -24,6 +24,8 @@
     uxplay
     pdfpc
     marktext
+    pkgs-unstable.opencode
+    pkgs-unstable.pi-coding-agent
   ];
 
   services.shikane.settings.profile = [

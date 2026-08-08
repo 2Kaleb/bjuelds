@@ -1,5 +1,4 @@
-{ pkgs, pkgs-unstable, ... }:
-{
+{ pkgs, pkgs-unstable, ... }: {
 
   home.packages = with pkgs; [
     brightnessctl
@@ -22,6 +21,7 @@
     pkgs-unstable.karere
     mousam
     equibop
+    trayscale
   ];
 
   wayland.windowManager = {
@@ -50,7 +50,8 @@
           wf_background = "wf-background";
         };
         core = {
-          plugins = "alpha animate autostart command cube expo fast-switcher foreign-toplevel grid gtk-shell idle invert move oswitch preserve-output place resize scale session-lock shortcuts-inhibit simple-tile switcher vswipe vswitch wayfire-shell window-rules wm-actions wobbly wrot zoom";
+          plugins =
+            "alpha animate autostart command cube expo fast-switcher foreign-toplevel grid gtk-shell idle invert move oswitch preserve-output place resize scale session-lock shortcuts-inhibit simple-tile switcher vswipe vswitch wayfire-shell window-rules wm-actions wobbly wrot zoom";
           close_top_view = "<super> KEY_C";
         };
         command = {
@@ -125,25 +126,24 @@
   };
 
   programs = {
-    foot =
-      let
-        foot-theme = pkgs.fetchurl {
-          url = "https://codeberg.org/dnkl/foot/raw/branch/releases/1.26/themes/kitty";
-          hash = "sha256-ZvzTg8gF4wrNDKR2hsUda2jhImouhfSKY5rAqBLyUmQ=";
-        };
-      in
-      {
-        enable = true;
-        package = pkgs-unstable.foot;
-        server.enable = false;
-        settings = {
-          main = {
-            font = "JetBrainsMonoNFM-Regular:size=8";
-            include = "${foot-theme}";
-          };
-          colors-dark.alpha = 0.5;
-        };
+    foot = let
+      foot-theme = pkgs.fetchurl {
+        url =
+          "https://codeberg.org/dnkl/foot/raw/branch/releases/1.26/themes/kitty";
+        hash = "sha256-ZvzTg8gF4wrNDKR2hsUda2jhImouhfSKY5rAqBLyUmQ=";
       };
+    in {
+      enable = true;
+      package = pkgs-unstable.foot;
+      server.enable = false;
+      settings = {
+        main = {
+          font = "JetBrainsMonoNFM-Regular:size=8";
+          include = "${foot-theme}";
+        };
+        colors-dark.alpha = 0.7;
+      };
+    };
     # thunderbird.enable=true;
     swaylock = {
       enable = true;
@@ -153,25 +153,22 @@
       };
     };
     fuzzel.enable = true;
-    sioyek = {
-      enable = true;
-    };
+    sioyek = { enable = true; };
     zed-editor = {
       enable = true;
       package = pkgs-unstable.zed-editor;
-      extraPackages = with pkgs; [
-        zed-discord-presence
-      ];
-      extensions = [
-        "nix"
-        "discord-presence"
-      ];
+      extraPackages = with pkgs; [ zed-discord-presence nodejs_24 ];
+      extensions = [ "nix" "discord-presence" "latex" ];
     };
     anki = {
       enable = true;
-      sync = {
-        url = "https://anki.kalebdebre.de";
-        username = "kdebre";
+      profiles."kdebre" = {
+        default = true;
+        sync = {
+          syncMedia = true;
+          url = "https://anki.kalebdebre.de";
+          username = "kdebre";
+        };
       };
     };
   };
@@ -179,20 +176,14 @@
   services = {
     fnott = {
       enable = true;
-      settings = {
-        main = {
-          default-timeout = 2;
-        };
-      };
+      settings = { main = { default-timeout = 2; }; };
     };
     swayidle = {
       enable = true;
-      timeouts = [
-        {
-          timeout = 600;
-          command = "${pkgs.swaylock}/bin/swaylock";
-        }
-      ];
+      timeouts = [{
+        timeout = 600;
+        command = "${pkgs.swaylock}/bin/swaylock";
+      }];
     };
     shikane.enable = true;
   };

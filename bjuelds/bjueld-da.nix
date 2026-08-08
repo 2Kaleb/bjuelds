@@ -9,10 +9,17 @@
   environment.systemPackages = with pkgs; [
     davinci-resolve
     clinfo
+    # termurin-jre-bin
+    openjdk
   ];
+  # services.udev.extraRules=  ''
+  # SUBSYSTEM=="usb", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="3000", GROUP="plugdev", MODE="0666"
+  # '';
+  # users.groups.plugdev=[];
   environment.variables = {
     RUSTICL_ENABLE = "radeonsi"; # # Enables Rusticl (OpenCL) support for davinci-resolve
   };
+
   hardware = {
     amdgpu.opencl.enable = true; # adds    pkgs.rocmPackages.clr pkgs.rocmPackages.clr.icd
     graphics = {
@@ -34,7 +41,8 @@
     enable = true;
     qemu.package = pkgs.qemu_kvm;
   };
-  users.users.kdebre.extraGroups = [ "libvirtd" ];
+  users.users.kdebre.extraGroups = [ "plugdev" "libvirtd" 
+  ];
 
   fileSystems = {
     "/" = {

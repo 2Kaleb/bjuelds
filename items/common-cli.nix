@@ -1,10 +1,4 @@
-{
-  config,
-  pkgs,
-  pkgs-unstable,
-  ...
-}:
-{
+{ config, pkgs, pkgs-unstable, ... }: {
 
   home = {
     username = "kdebre";
@@ -19,12 +13,14 @@
       immich-go
       #################
       neovim
+      tree-sitter
       nil
       nixfmt
       lua-language-server
       stylua
-      nodejs-slim
+      nodejs_24
       ripgrep
+      gcc
     ];
     sessionVariables = {
       EDITOR = "nvim";
@@ -107,11 +103,7 @@
       enable = true;
       package = pkgs-unstable.fastfetch;
       settings = {
-        logo = {
-          padding = {
-            top = 2;
-          };
-        };
+        logo = { padding = { top = 2; }; };
         modules = [
           "title"
           "separator"
@@ -178,32 +170,21 @@
         header_margin = 0;
         highlight_changes = 1;
         highlight_changes_delay_secs = 5;
-      }
-      // (
-        with config.lib.htop;
-        leftMeters [
-          (bar "CPU")
-          (bar "AllCPUs2")
-          (bar "MemorySwap")
-        ]
-      )
-      // (
-        with config.lib.htop;
-        rightMeters [
-          (text "DateTime")
-          (text "Hostname")
-          (text "System")
-          (text "Uptime")
-          (text "DiskIO")
-          (text "NetworkIO")
-        ]
-      );
+      } // (with config.lib.htop;
+        leftMeters [ (bar "CPU") (bar "AllCPUs2") (bar "MemorySwap") ])
+        // (with config.lib.htop;
+          rightMeters [
+            (text "DateTime")
+            (text "Hostname")
+            (text "System")
+            (text "Uptime")
+            (text "DiskIO")
+            (text "NetworkIO")
+          ]);
     };
     lazygit.enable = true;
     tealdeer.enable = true;
-    yazi = {
-      enable = true;
-    };
+    yazi = { enable = true; };
     zellij = {
       enable = true;
       package = pkgs-unstable.zellij;
@@ -221,8 +202,10 @@
       };
       functions = {
         listpackages = "nix-store --query --requisites /run/current-system";
-        listapplications = "echo '/etc/profiles/per-user/kdebre/share:/run/current-system/sw/share' | tr ':' '\\n' | sort | uniq | xargs -I {} find {} -name '*.desktop'";
-        listbinaries = "ls -1 /etc/profiles/per-user/kdebre/bin /run/current-system/sw/bin | sort | uniq";
+        listapplications =
+          "echo '/etc/profiles/per-user/kdebre/share:/run/current-system/sw/share' | tr ':' '\\n' | sort | uniq | xargs -I {} find {} -name '*.desktop'";
+        listbinaries =
+          "ls -1 /etc/profiles/per-user/kdebre/bin /run/current-system/sw/bin | sort | uniq";
 
       };
     };

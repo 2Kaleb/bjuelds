@@ -4,21 +4,22 @@
   nix.optimise.automatic = true;
   nix.optimise.dates = [ "03:45" ];
   nixpkgs.config.allowUnfree = true;
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     loader = {
       systemd-boot = {
         enable = true;
-        edk2-uefi-shell.enable = true;
+        # edk2-uefi-shell.enable = true;
       };
-      efi.canTouchEfiVariables = true;
+      # efi.canTouchEfiVariables = true;
       timeout = 30;
     };
   };
+  # virtualisation.docker.enable = true;
+  # virtualisation.podman.enable = true;
+  # users.users.kdebre.extraGroups=[
+  #   "docker" "podman"];
   networking = {
     nftables.enable = true;
     networkmanager = {
@@ -31,14 +32,12 @@
     cpu.amd.updateMicrocode = true;
     cpu.intel.updateMicrocode = true;
   };
-  services.fwupd.enable = true;
-  services.udisks2.enable = true;
-  services.getty.autologinUser = lib.mkForce "kdebre";
+  # services.fwupd.enable = true;
+  # services.udisks2.enable = true;
+  services.getty.autologinUser = "kdebre";
   services.openssh = {
     enable = true;
-    settings = {
-      PasswordAuthentication = false;
-    };
+    settings = { PasswordAuthentication = false; };
   };
   services.davfs2.enable = true;
   services.tailscale = {
@@ -67,13 +66,10 @@
   users.users.kdebre = {
     isNormalUser = true;
     description = "kdebre";
+    hashedPassword =
+      "$y$j9T$ubuKZaCbC0UXh8MJqaDj6.$1aL6EGr6PUo5gZ1DjkIBxjAnLoYM4uadLtmM/5inc7/";
     shell = pkgs.fish;
-    extraGroups = [
-      "networkmanager"
-      "wheel"
-      "davfs2"
-      "seat"
-    ];
+    extraGroups = [ "networkmanager" "wheel" "davfs2" "seat" ];
   };
 
   programs.fish.enable = true;

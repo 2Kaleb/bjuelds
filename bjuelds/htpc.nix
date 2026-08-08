@@ -1,12 +1,16 @@
 {
   pkgs,
   pkgs-unstable,
-  lib,
+  yamtrack,
   ...
 }:
 
 {
-  imports = [ ./common-cli.nix ];
+  imports = [
+    ./common-cli.nix
+    # "${yamtrack}/nixos/modules/services/web-apps/yamtrack.nix"
+    yamtrack.nixosModules.default
+  ];
   environment.systemPackages = with pkgs; [
     intel-gpu-tools
     mkvtoolnix-cli
@@ -20,17 +24,14 @@
     firewall.allowedTCPPorts = [
       8901 # tuliprox
       28981 # paperless
+      8001 # yamtrack
     ];
   };
 
-  # virtualisation.docker.enable = true;
-  # virtualisation.podman.enable = true;
 
   users.users.kdebre = {
     extraGroups = [
       "media"
-      # "podman"
-      # "docker"
     ];
   };
 
@@ -144,6 +145,7 @@
   users.groups.media = { };
   systemd.services.shoko.serviceConfig.SupplementaryGroups = "media";
   services = {
+    yamtrack.enable = true;
     shoko = {
       enable = true;
       package = pkgs-unstable.shoko;
@@ -262,7 +264,7 @@
       group = "media";
       openFirewall = true;
     };
-    jellyseerr = {
+    seerr = {
       enable = true;
       openFirewall = true;
     };
@@ -322,6 +324,11 @@
           };
         };
       };
+    };
+    jackett={
+      enable=true;
+group="media";
+      openFirewall=true;
     };
   };
 }
