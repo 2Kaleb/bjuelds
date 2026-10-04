@@ -8,8 +8,8 @@
 
   home.packages = with pkgs; [
     pdfsam-basic
-    pkgs-unstable.zotero
-    pkgs-unstable.zoom-us
+    zotero
+    zoom-us
     gimp
     libreoffice
     onlyoffice-desktopeditors
@@ -24,13 +24,34 @@
     uxplay
     pdfpc
     marktext
-    pkgs-unstable.opencode
-    pkgs-unstable.pi-coding-agent
+    pi-coding-agent
+    # dino
+    # webex
+    evince
   ];
 
   services.shikane.settings.profile = [
     {
-      name = "workstation";
+      name = "2-outputs";
+      output = [
+        {
+          enable = true;
+          search = [
+            "m=EV2456"
+          ];
+          position = "0,0";
+        }
+        {
+          enable = true;
+          search = [
+            "m=LEN LT2452pwC"
+          ];
+          position = "1920,0";
+        }
+      ];
+    }
+    {
+      name = "3-outputs";
       output = [
         {
           enable = true;

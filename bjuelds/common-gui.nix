@@ -1,8 +1,11 @@
 { pkgs, ... }: {
 
-  environment.pathsToLink =
-    [ "/share/applications" "/share/xdg-desktop-portal" ]; # screencast fix
+  environment.pathsToLink = [
+    "/share/applications"
+    "/share/xdg-desktop-portal"
+  ]; # screencast fix
   # services #
+  services.gnome.gnome-keyring.enable = true;
   services.seatd.enable = true;
   services.gvfs.enable = true;
   services.pipewire = {
@@ -15,8 +18,8 @@
   services.dbus.implementation = "broker";
   services.greetd = {
     enable = true;
+    restart = false;
     settings = rec {
-    # settings = {
       initial_session = {
         command = "${pkgs.uwsm}/bin/uwsm start default";
         user = "kdebre";
@@ -24,9 +27,9 @@
       default_session = initial_session;
     };
   };
-    nixpkgs.config.permittedInsecurePackages = [
-                "electron-40.10.5"
-              ];
+  nixpkgs.config.permittedInsecurePackages = [
+    "electron-40.10.5"
+  ];
   # Securtiy #
   security.pam.services.swaylock = { };
   security.polkit.enable = true;

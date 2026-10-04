@@ -1,25 +1,18 @@
-{ pkgs,moonshine,... }:
+{ pkgs, moonshine, ... }:
 {
-  imports=[
+  imports = [
     moonshine.nixosModules.default
   ];
   users.users.kdebre.extraGroups = [
-      moonshine];
-   services.moonshine = {
+    "moonshine"
+    "gamemode"
+    "input"
+  ];
+  services.moonshine = {
     enable = true;
-
-    # The user whose applications you want to stream.
     user = "kdebre";
-    # Only needed when the user's uid is not declared in your
-    # configuration. Check with `id -u alice`.
     uid = 1000;
-
-    # Opens the GameStream ports. Only do this on a LAN or VPN-facing
-    # firewall. See Security in the main README.
     openFirewall = true;
-
-    # Everything from the Configuration section of the main README goes
-    # here, written as nix instead of TOML.
     settings = {
       application = [
         {
@@ -28,6 +21,20 @@
             "/run/current-system/sw/bin/steam"
             "steam://open/bigpicture"
           ];
+          stdout = "journal";
+          stderr = "journal";
+          # 	  pre_command = [["${pkgs.wlr-randr}/bin/wlr-randr" "--output" "HDMI-A-1" "--off" "--output" "DP-1" "--off"]];
+          # post_command = [["${pkgs.wlr-randr}/bin/wlr-randr" "--output" "HDMI-A-1" "--on" "--output" "DP-1" "--on"]];
+        }
+        {
+          title = "Jellyfin";
+          command = [
+            "${pkgs.jellyfin-desktop}/bin/jellyfin-desktop"
+          ];
+          stdout = "journal";
+          stderr = "journal";
+          # 	  pre_command = [["${pkgs.wlr-randr}/bin/wlr-randr" "--output" "HDMI-A-1" "--off" "--output" "DP-1" "--off"]];
+          # post_command = [["${pkgs.wlr-randr}/bin/wlr-randr" "--output" "HDMI-A-1" "--on" "--output" "DP-1" "--on"]];
         }
       ];
     };
@@ -40,44 +47,6 @@
     };
   };
   services.lact.enable = true;
-  programs.corectrl.enable = true;
-  # services.hardware.openrgb.enable = true;
-  services.sunshine = {
-    enable = false;
-    openFirewall = true;
-    capSysAdmin = true;
-    settings = {
-      system_tray = false;
-      capture = "wlr";
-      encoder = "vaapi";
-    };
-    applications = {
-      apps = [
-        # {
-        #   name = "Desktop";
-        #   image-path = "desktop.png";
-        # }
-        {
-          name = "1";
-          detached = [
-            # "setsid steam steam://open/bigpicture"
-            "setsid steam steam://open/bigpicture" # -tenfoot"
-          ];
-          image-path = "steam.png";
-        }
-        {
-          name = "2";
-          detached = [
-            # "setsid steam steam://open/bigpicture"
-            "setsid steam ${pkgs.steam}/bin/steam -tenfoot"
-          ];
-          image-path = "steam.png";
-        }
-      ];
-    };
-  };
-
-
 
   # services.solaar.enable = true; # https://github.com/pwr-Solaar/Solaar
   services.ratbagd.enable = true;

@@ -23,13 +23,13 @@
       ];
     };
   };
-  hardware.sane = {
-    enable = true;
-    extraBackends = with pkgs; [
-      sane-airscan
-      epkowa
-    ];
-  };
+  # hardware.sane = {
+  #   enable = true;
+  #   extraBackends = with pkgs; [
+  #     sane-airscan
+  #     epkowa
+  #   ];
+  # };
 
   users.users."kdebre" = {
     extraGroups = [
@@ -83,7 +83,7 @@
       ];
     };
     "/home/kdebre/mnt/copyparty" = {
-      device = "https://copyparty.kalebdebre.de";
+      device = "http://vps:3923";
       fsType = "davfs";
       options = [
         "user"
@@ -95,7 +95,7 @@
   swapDevices = [
     {
       device = "/swap/swapfile";
-      size = 4 * 1024;
+      size = 8 * 1024;
     }
   ];
 

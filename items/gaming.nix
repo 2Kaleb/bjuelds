@@ -8,14 +8,17 @@
     piper
     moonlight-qt
     dolphin-emu
-    lutris
     edopro
     lsfg-vk
     lsfg-vk-ui
   ];
 
   programs = {
-    lutris.enable = false; # lots of packages
+    lutris = {
+      enable = true; # lots of packages
+      # winePackages = [ pkgs.wineWow64Packages.full ];
+      # protonPackages = [ pkgs.proton-ge-bin ];
+    };
     mangohud = {
       enable = true;
       settings = {

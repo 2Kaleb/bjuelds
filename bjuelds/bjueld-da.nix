@@ -9,6 +9,7 @@
   environment.systemPackages = with pkgs; [
     davinci-resolve
     clinfo
+    llama-cpp-rocm
     # termurin-jre-bin
     openjdk
   ];
@@ -16,6 +17,7 @@
   # SUBSYSTEM=="usb", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="3000", GROUP="plugdev", MODE="0666"
   # '';
   # users.groups.plugdev=[];
+  hardware.bluetooth.enable = true;
   environment.variables = {
     RUSTICL_ENABLE = "radeonsi"; # # Enables Rusticl (OpenCL) support for davinci-resolve
   };
@@ -41,7 +43,9 @@
     enable = true;
     qemu.package = pkgs.qemu_kvm;
   };
-  users.users.kdebre.extraGroups = [ "plugdev" "libvirtd" 
+  users.users.kdebre.extraGroups = [
+    "plugdev"
+    "libvirtd"
   ];
 
   fileSystems = {
@@ -76,7 +80,7 @@
       options = [ "noauto" ];
     };
     "/home/kdebre/mnt/copyparty" = {
-      device = "https://copyparty.kalebdebre.de";
+      device = "http://vps:3923";
       fsType = "davfs";
       options = [
         "user"

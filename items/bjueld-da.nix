@@ -1,4 +1,4 @@
-{ pkgs,pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 {
   imports = [
@@ -13,7 +13,8 @@
     immich-go
     ausweisapp
     fusee-nano
-    pkgs-unstable.llama-cpp-rocm
+    bluetui
+    nvtopPackages.amd
   ];
 
   services.shikane.settings.profile = [

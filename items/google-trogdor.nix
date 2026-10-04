@@ -1,6 +1,5 @@
 {
   pkgs,
-  pkgs-unstable,
   lib,
   ...
 }:
@@ -12,7 +11,7 @@
   ];
   home.packages = with pkgs; [
     rnote
-    pkgs-unstable.zotero
+    zotero
     bluetui
     moonlight-qt
   ];

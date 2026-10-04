@@ -1,7 +1,7 @@
 {
   pkgs,
   pkgs-unstable,
-  yamtrack,
+  pkgs-yamtrack,
   ...
 }:
 
@@ -9,10 +9,10 @@
   imports = [
     ./common-cli.nix
     # "${yamtrack}/nixos/modules/services/web-apps/yamtrack.nix"
-    yamtrack.nixosModules.default
   ];
   environment.systemPackages = with pkgs; [
     intel-gpu-tools
+    nvtopPackages.intel
     mkvtoolnix-cli
     fzf
     handbrake
@@ -24,10 +24,9 @@
     firewall.allowedTCPPorts = [
       8901 # tuliprox
       28981 # paperless
-      8001 # yamtrack
+      80 # yamtrack
     ];
   };
-
 
   users.users.kdebre = {
     extraGroups = [
@@ -91,41 +90,35 @@
   #       "subvol=swap"
   #     ];
   #   };
-  #   "/home/kdebre/mnt/copyparty" = {
-  #     device = "https://copyparty.kalebdebre.de";
-  #     fsType = "davfs";
-  #     options = [
-  #       "user"
-  #       "noauto"
-  #     ];
-  #   };
   # };
 
   swapDevices = [
     {
       device = "/var/lib/swapfile";
-      size = 4 * 1024;
+      size = 8 * 1024;
     }
   ];
-  fileSystems."/" = {
-    device = "/dev/disk/by-id/ata-INTENSO_FD07075B1E1200145487-part2";
-    fsType = "ext4";
-  };
-  fileSystems."/boot" = {
-    device = "/dev/disk/by-id/ata-INTENSO_FD07075B1E1200145487-part1";
-    fsType = "vfat";
-    options = [
-      "fmask=0077"
-      "dmask=0077"
-    ];
-  };
-  fileSystems."/srv/media" = {
-    device = "/dev/disk/by-id/ata-ST4000DM004-2CV104_ZFN1QPHY";
-    fsType = "btrfs";
-    options = [
-      "subvol=media"
-      "compress=zstd:3"
-    ];
+  fileSystems = {
+    "/" = {
+      device = "/dev/disk/by-id/ata-INTENSO_FD07075B1E1200145487-part2";
+      fsType = "ext4";
+    };
+    "/boot" = {
+      device = "/dev/disk/by-id/ata-INTENSO_FD07075B1E1200145487-part1";
+      fsType = "vfat";
+      options = [
+        "fmask=0077"
+        "dmask=0077"
+      ];
+    };
+    "/srv/media" = {
+      device = "/dev/disk/by-id/ata-ST4000DM004-2CV104_ZFN1QPHY";
+      fsType = "btrfs";
+      options = [
+        "subvol=media"
+        "compress=zstd:3"
+      ];
+    };
   };
 
   boot = {
@@ -144,8 +137,18 @@
 
   users.groups.media = { };
   systemd.services.shoko.serviceConfig.SupplementaryGroups = "media";
+
   services = {
-    yamtrack.enable = true;
+    yamtrack = {
+      enable = true;
+      package = pkgs-yamtrack.yamtrack;
+      virtualHost = "yamtrack";
+      environment = {
+        # URLS = "https://yamtrack.kalebdebre.de";
+        REGISTRATION = "False";
+        ADMIN_ENABLED = "True";
+      };
+    };
     shoko = {
       enable = true;
       package = pkgs-unstable.shoko;
@@ -285,22 +288,28 @@
       openFirewall = true;
       group = "media";
     };
-    readarr = {
+    jackett = {
       enable = true;
-      openFirewall = true;
       group = "media";
-    };
-    prowlarr = {
-      enable = true;
       openFirewall = true;
     };
+    # readarr = {
+    #   enable = false;
+    #   openFirewall = true;
+    #   group = "media";
+    # };
+    # prowlarr = {
+    #   enable = false;
+    #   openFirewall = true;
+    # };
     paperless = {
       enable = true;
       address = "100.64.0.15";
-      domain = "paperless.kalebdebre.de";
+      # domain = "paperless.kalebdebre.de";
     };
     immich = {
       enable = true;
+      package = pkgs-unstable.immich;
       group = "media";
       host = "100.64.0.15";
       openFirewall = true;
@@ -324,11 +333,6 @@
           };
         };
       };
-    };
-    jackett={
-      enable=true;
-group="media";
-      openFirewall=true;
     };
   };
 }

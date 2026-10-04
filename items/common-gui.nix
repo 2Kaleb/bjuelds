@@ -11,23 +11,22 @@
     catppuccin-cursors.latteDark
     nemo
     kdePackages.ark
-    gnome-disk-utility
     networkmanagerapplet
     qimgv
     mpv
     jellyfin-desktop
     thunderbird
-    ungoogled-chromium
-    pkgs-unstable.karere
+    # ungoogled-chromium
+    karere
     mousam
     equibop
     trayscale
+    seahorse
   ];
 
   wayland.windowManager = {
     wayfire = {
       enable = true;
-      package = pkgs-unstable.wayfire;
       systemd.enable = true;
       # plugins = with wayfirePlugins; [
       #   wcm
@@ -50,8 +49,7 @@
           wf_background = "wf-background";
         };
         core = {
-          plugins =
-            "alpha animate autostart command cube expo fast-switcher foreign-toplevel grid gtk-shell idle invert move oswitch preserve-output place resize scale session-lock shortcuts-inhibit simple-tile switcher vswipe vswitch wayfire-shell window-rules wm-actions wobbly wrot zoom";
+          plugins = "alpha animate autostart command cube expo fast-switcher foreign-toplevel grid gtk-shell idle invert input-method-v1 move oswitch preserve-output place resize scale session-lock shortcuts-inhibit simple-tile switcher vswipe vswitch wayfire-shell window-rules wm-actions wobbly wrot zoom";
           close_top_view = "<super> KEY_C";
         };
         command = {
@@ -126,24 +124,34 @@
   };
 
   programs = {
-    foot = let
-      foot-theme = pkgs.fetchurl {
-        url =
-          "https://codeberg.org/dnkl/foot/raw/branch/releases/1.26/themes/kitty";
-        hash = "sha256-ZvzTg8gF4wrNDKR2hsUda2jhImouhfSKY5rAqBLyUmQ=";
-      };
-    in {
+    chromium = {
       enable = true;
-      package = pkgs-unstable.foot;
-      server.enable = false;
-      settings = {
-        main = {
-          font = "JetBrainsMonoNFM-Regular:size=8";
-          include = "${foot-theme}";
-        };
-        colors-dark.alpha = 0.7;
-      };
+      commandLineArgs = [
+        "--enable-features=UseOzonePlatform"
+        "--ozone-platform=wayland"
+        "--enable-wayland-ime"
+        "--wayland-text-input-version=3"
+      ];
+      package = pkgs.ungoogled-chromium;
     };
+    foot =
+      let
+        foot-theme = pkgs.fetchurl {
+          url = "https://codeberg.org/dnkl/foot/raw/branch/releases/1.26/themes/kitty";
+          hash = "sha256-ZvzTg8gF4wrNDKR2hsUda2jhImouhfSKY5rAqBLyUmQ=";
+        };
+      in
+      {
+        enable = true;
+        server.enable = false;
+        settings = {
+          main = {
+            font = "JetBrainsMonoNFM-Regular:size=8";
+            include = "${foot-theme}";
+          };
+          colors-dark.alpha = 0.7;
+        };
+      };
     # thunderbird.enable=true;
     swaylock = {
       enable = true;
@@ -153,12 +161,21 @@
       };
     };
     fuzzel.enable = true;
-    sioyek = { enable = true; };
+    sioyek = {
+      enable = true;
+    };
     zed-editor = {
       enable = true;
       package = pkgs-unstable.zed-editor;
-      extraPackages = with pkgs; [ zed-discord-presence nodejs_24 ];
-      extensions = [ "nix" "discord-presence" "latex" ];
+      extraPackages = with pkgs; [
+        zed-discord-presence
+        nodejs
+      ];
+      extensions = [
+        "nix"
+        "discord-presence"
+        "latex"
+      ];
     };
     anki = {
       enable = true;
@@ -166,7 +183,7 @@
         default = true;
         sync = {
           syncMedia = true;
-          url = "https://anki.kalebdebre.de";
+          url = "http://vps:27701";
           username = "kdebre";
         };
       };
@@ -174,16 +191,26 @@
   };
 
   services = {
+    # gnome-keyring = {
+    #   enable = true;
+    #   components = [ "secrets" ];
+    # };
     fnott = {
       enable = true;
-      settings = { main = { default-timeout = 2; }; };
+      settings = {
+        main = {
+          default-timeout = 2;
+        };
+      };
     };
     swayidle = {
       enable = true;
-      timeouts = [{
-        timeout = 600;
-        command = "${pkgs.swaylock}/bin/swaylock";
-      }];
+      timeouts = [
+        {
+          timeout = 600;
+          command = "${pkgs.swaylock}/bin/swaylock";
+        }
+      ];
     };
     shikane.enable = true;
   };

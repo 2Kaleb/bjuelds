@@ -2,9 +2,17 @@
 
 {
   nix.optimise.automatic = true;
-  nix.optimise.dates = [ "03:45" ];
+  nix.optimise.dates = [ "23:00" ];
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 7d";
+  };
   nixpkgs.config.allowUnfree = true;
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
     loader = {
@@ -33,11 +41,13 @@
     cpu.intel.updateMicrocode = true;
   };
   # services.fwupd.enable = true;
-  # services.udisks2.enable = true;
+  services.udisks2.enable = true; # to enable automounting
   services.getty.autologinUser = "kdebre";
   services.openssh = {
     enable = true;
-    settings = { PasswordAuthentication = false; };
+    settings = {
+      PasswordAuthentication = false;
+    };
   };
   services.davfs2.enable = true;
   services.tailscale = {
@@ -66,10 +76,14 @@
   users.users.kdebre = {
     isNormalUser = true;
     description = "kdebre";
-    hashedPassword =
-      "$y$j9T$ubuKZaCbC0UXh8MJqaDj6.$1aL6EGr6PUo5gZ1DjkIBxjAnLoYM4uadLtmM/5inc7/";
+    hashedPassword = "$y$j9T$ubuKZaCbC0UXh8MJqaDj6.$1aL6EGr6PUo5gZ1DjkIBxjAnLoYM4uadLtmM/5inc7/";
     shell = pkgs.fish;
-    extraGroups = [ "networkmanager" "wheel" "davfs2" "seat" ];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "davfs2"
+      "seat"
+    ];
   };
 
   programs.fish.enable = true;

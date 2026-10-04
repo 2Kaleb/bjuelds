@@ -17,8 +17,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     copyparty.url = "github:9001/copyparty";
-    yamtrack.url = "github:dav-wolff/nixpkgs/yamtrack";
-  moonshine.url = "github:hgaiser/moonshine";
+    nixpkgs-yamtrack = {
+      url = "github:dav-wolff/nixpkgs/yamtrack";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    moonshine.url = "github:hgaiser/moonshine";
   };
 
   outputs =
@@ -29,14 +32,15 @@
       home-manager,
       disko,
       copyparty,
-    moonshine,
-      yamtrack,
+      moonshine,
+      nixpkgs-yamtrack,
     }:
     let
       system = "aarch64-linux";
       pkgs = import nixpkgs { inherit system; };
       pkgs-unstable = import nixpkgs-unstable { inherit system; };
-    in {
+    in
+    {
       homeConfigurations = {
         "kdebre" = home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
@@ -136,6 +140,7 @@
             disko.nixosModules.disko
             home-manager.nixosModules.home-manager
             copyparty.nixosModules.default
+            (import "${nixpkgs-unstable}/nixos/modules/services/web-apps/romm.nix")
             {
               nixpkgs.overlays = [ copyparty.overlays.default ];
               home-manager = {
@@ -152,20 +157,23 @@
             }
           ];
         };
-      
+
+        # packages.${system}.yamtrack = nixpkgs-yamtrack.yamtrack;
         htpc = nixpkgs.lib.nixosSystem rec {
           system = "x86_64-linux";
           specialArgs = {
-            inherit yamtrack;
             pkgs-unstable = import nixpkgs-unstable {
               config.allowUnfree = true;
               inherit system;
             };
-            # track= import yamtrack { inherit system};
+            pkgs-yamtrack = import nixpkgs-yamtrack {
+              inherit system;
+            };
           };
           modules = [
             ./bjuelds/htpc.nix
             home-manager.nixosModules.home-manager
+            "${nixpkgs-yamtrack}/nixos/modules/services/web-apps/yamtrack.nix" # adjust actual path
             {
               home-manager = {
                 useGlobalPkgs = true;
