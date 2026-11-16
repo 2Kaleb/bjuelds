@@ -8,26 +8,27 @@
 
   home.packages = with pkgs; [
     pdfsam-basic
-    zotero
-    zoom-us
+    pkgs-unstable.zotero
+    pkgs-unstable.zoom-us
     gimp
     libreoffice
     onlyoffice-desktopeditors
     xournalpp
     rnote
-    miktex
+    # miktex
     obsidian
     trilium-desktop
-    pympress
-    typst
-    losslesscut-bin
-    uxplay
-    pdfpc
+    # pympress
+    # typst
+    # losslesscut-bin
+    # uxplay
+    # pdfpc
     marktext
     pi-coding-agent
     # dino
     # webex
     evince
+    nvtopPackages.amd
   ];
 
   services.shikane.settings.profile = [

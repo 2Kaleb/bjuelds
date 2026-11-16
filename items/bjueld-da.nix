@@ -15,6 +15,8 @@
     fusee-nano
     bluetui
     nvtopPackages.amd
+    teamviewer
+    rustdesk
   ];
 
   services.shikane.settings.profile = [

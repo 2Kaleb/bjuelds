@@ -21,6 +21,10 @@
       url = "github:dav-wolff/nixpkgs/yamtrack";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixpkgs-zotero = {
+      url = "github:NixOS/nixpkgs/7a0f122f5090cf4c2ade2a13a0e229d4e19ba71f";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     moonshine.url = "github:hgaiser/moonshine";
   };
 
@@ -34,6 +38,7 @@
       copyparty,
       moonshine,
       nixpkgs-yamtrack,
+      nixpkgs-zotero,
     }:
     let
       system = "aarch64-linux";
@@ -44,7 +49,19 @@
       homeConfigurations = {
         "kdebre" = home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
-          extraSpecialArgs = { inherit pkgs-unstable; };
+          config.allowUnfree = true;
+          extraSpecialArgs = {
+            inherit pkgs-unstable;
+            overlays = [
+              (final: prev: {
+                zotero =
+                  (import nixpkgs-zotero {
+                    inherit system;
+                    config.allowUnfree = true;
+                  }).zotero;
+              })
+            ];
+          };
           modules = [ ./items/google-trogdor.nix ];
         };
       };
@@ -71,6 +88,15 @@
                   pkgs-unstable = import nixpkgs-unstable {
                     config.allowUnfree = true;
                     inherit system;
+                    overlays = [
+                      (final: prev: {
+                        zotero =
+                          (import nixpkgs-zotero {
+                            inherit system;
+                            config.allowUnfree = true;
+                          }).zotero;
+                      })
+                    ];
                   };
                 };
               };
@@ -80,12 +106,12 @@
 
         bjueld-of = nixpkgs.lib.nixosSystem rec {
           system = "x86_64-linux";
-          specialArgs = {
-            pkgs-unstable = import nixpkgs-unstable {
-              config.allowUnfree = true;
-              inherit system;
-            };
-          };
+          # specialArgs = {
+          #   pkgs-unstable = import nixpkgs-unstable {
+          #     config.allowUnfree = true;
+          #     inherit system;
+          #   };
+          # };
           modules = [
             ./bjuelds/bjueld-of.nix
             home-manager.nixosModules.home-manager
@@ -98,6 +124,14 @@
                   pkgs-unstable = import nixpkgs-unstable {
                     config.allowUnfree = true;
                     inherit system;
+                    overlays = [
+                      (final: prev: {
+                        zotero =
+                          (import nixpkgs-zotero {
+                            inherit system;
+                          }).zotero;
+                      })
+                    ];
                   };
                 };
               };
@@ -118,6 +152,14 @@
                   pkgs-unstable = import nixpkgs-unstable {
                     config.allowUnfree = true;
                     inherit system;
+                    overlays = [
+                      (final: prev: {
+                        zotero =
+                          (import nixpkgs-zotero {
+                            inherit system;
+                          }).zotero;
+                      })
+                    ];
                   };
                 };
                 users.kdebre = import ./items/workstation.nix;
@@ -140,7 +182,6 @@
             disko.nixosModules.disko
             home-manager.nixosModules.home-manager
             copyparty.nixosModules.default
-            (import "${nixpkgs-unstable}/nixos/modules/services/web-apps/romm.nix")
             {
               nixpkgs.overlays = [ copyparty.overlays.default ];
               home-manager = {
@@ -158,7 +199,6 @@
           ];
         };
 
-        # packages.${system}.yamtrack = nixpkgs-yamtrack.yamtrack;
         htpc = nixpkgs.lib.nixosSystem rec {
           system = "x86_64-linux";
           specialArgs = {

@@ -8,6 +8,7 @@
   services.gnome.gnome-keyring.enable = true;
   services.seatd.enable = true;
   services.gvfs.enable = true;
+  services.udisks2.enable = true; # to enable automounting
   services.pipewire = {
     enable = true;
     alsa.enable = true;
@@ -29,6 +30,10 @@
   };
   nixpkgs.config.permittedInsecurePackages = [
     "electron-40.10.5"
+    # "frefox-esr-140-unwrapped"
+    # "frefox-esr-140"
+    # "firefox-esr-140-bin-unwrapped"
+    # "firefox-esr-140-bin-unwrapped-140.17.0esr"
   ];
   # Securtiy #
   security.pam.services.swaylock = { };

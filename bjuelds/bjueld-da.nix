@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   imports = [
@@ -13,6 +13,7 @@
     # termurin-jre-bin
     openjdk
   ];
+  services.home-assistant.enable = true;
   # services.udev.extraRules=  ''
   # SUBSYSTEM=="usb", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="3000", GROUP="plugdev", MODE="0666"
   # '';
@@ -92,6 +93,7 @@
   boot = {
     kernelModules = [ "kvm-amd" ];
     supportedFilesystems = [ "ntfs" ];
+    loader.timeout = lib.mkForce null;
   };
 
   system.stateVersion = "24.05";

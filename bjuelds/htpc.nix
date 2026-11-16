@@ -8,7 +8,6 @@
 {
   imports = [
     ./common-cli.nix
-    # "${yamtrack}/nixos/modules/services/web-apps/yamtrack.nix"
   ];
   environment.systemPackages = with pkgs; [
     intel-gpu-tools
@@ -144,7 +143,6 @@
       package = pkgs-yamtrack.yamtrack;
       virtualHost = "yamtrack";
       environment = {
-        # URLS = "https://yamtrack.kalebdebre.de";
         REGISTRATION = "False";
         ADMIN_ENABLED = "True";
       };
@@ -269,6 +267,7 @@
     };
     seerr = {
       enable = true;
+      package = pkgs-unstable.seerr;
       openFirewall = true;
     };
     audiobookshelf = {
@@ -304,6 +303,7 @@
     # };
     paperless = {
       enable = true;
+      package = pkgs-unstable.paperless-ngx;
       address = "100.64.0.15";
       # domain = "paperless.kalebdebre.de";
     };

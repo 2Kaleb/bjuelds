@@ -20,6 +20,7 @@
     StreamLocalBindUnlink = true;
   };
   users.users.kdebre.extraGroups = [ "headscale" ];
+  users.users.caddy.extraGroups = [ "copyparty" ];
   environment.systemPackages = with pkgs; [
     go
     hugo
@@ -36,10 +37,12 @@
   #     };
 
   services = {
-    # romm = {
-    #   enable = true;
-    #   listenAddress = "100.64.0.9";
-    # };
+    romm = {
+      enable = true;
+      listenAddress = "100.64.0.9";
+      nginx.enable = false;
+      port = 8082;
+    };
     actual = {
       enable = true;
       openFirewall = true;
@@ -49,30 +52,42 @@
       };
     };
     goeland = {
-      enable = false;
-      schedule = "24h";
+      enable = true;
+      schedule = "weekly";
       settings = {
-        run-at-startup = true;
+        run-at-startup = false;
         email = {
+          include-header = false;
           host = "smtp.web.de";
           port = 587;
           username = "kalebdebre";
-          password_file = ../secrets/.secret-goeland;
+          password_file = /home/kdebre/bjuelds/secrets/.secret-goeland; # ../../secrets/.secret-goeland;
         };
         sources = {
-          mydealz = {
+          smartwatch = {
             url = "https://www.mydealz.de/rss/gruppe/smartwatch";
             type = "feed";
+          };
+          smartphone = {
+            url = "https://www.mydealz.de/rss/gruppe/smartphone";
+            type = "feed";
+          };
+          merge = {
+            type = "merge";
+            sources = [
+              "smartwatch"
+              "smartphone"
+            ];
+            filters = [ "combine" ];
           };
         };
         pipes = {
           mydealz = {
             disabled = false;
-            source = "mydealz";
+            source = "merge";
             destination = "email";
             email_from = "kalebdebre@web.de"; # 1901"mydealz <nicht-antworten@mydealz.de>";
             email_to = [
-              "kalebdebre@web.de"
               "debre@t-online.de"
             ];
           };
@@ -89,7 +104,6 @@
     };
     copyparty = {
       enable = true;
-      package = pkgs-unstable.copyparty-min; # -min
       user = "kdebre";
       settings = {
         i = "100.64.0.9";
@@ -102,17 +116,17 @@
       };
       volumes = {
         "/" = {
-          path = "/srv/copyparty";
+          path = "/srv";
           access = {
             rwmd = [ "kdebre" ];
           };
         };
-        "/share" = {
-          path = "/srv/copyparty/share";
-          access = {
-            g = [ ];
-          };
-        };
+        # "/share" = {
+        #   path = "/srv/copyparty/share";
+        #   access = {
+        #     g = [ ];
+        #   };
+        # };
       };
     };
     anki-sync-server = {
@@ -123,7 +137,7 @@
       users = [
         {
           username = "kdebre";
-          passwordFile = ../secrets/.secret-anki;
+          passwordFile = /home/kdebre/bjuelds/secrets/.secret-anki;
         }
       ];
     };
@@ -162,6 +176,30 @@
           override_local_dns = true; # default
           # noise.private_key_path = "/var/lib/headscale/noise_private.key";
         };
+        policy = {
+          mode = "file";
+          path = pkgs.writeText "policy.json" (
+            builtins.toJSON {
+              tagOwners = {
+                "tag:relay" = [ "kdebre@" ];
+              };
+              grants = [
+                {
+                  src = [ "*" ];
+                  dst = [ "*" ];
+                  ip = [ "*" ];
+                }
+                {
+                  src = [ "*" ];
+                  dst = [ "tag:relay" ];
+                  app = {
+                    "tailscale.com/cap/relay" = [ ];
+                  };
+                }
+              ];
+            }
+          );
+        };
       };
     };
     wastebin = {
@@ -189,26 +227,38 @@
 
     caddy = {
       enable = true;
-      virtualHosts."kalebdebre.de".extraConfig = ''
-        reverse_proxy localhost:1313
-      '';
-      virtualHosts."tailscale.kalebdebre.de".extraConfig = ''
-        reverse_proxy localhost:8080
-      '';
-      virtualHosts."copyparty.kalebdebre.de".extraConfig = ''
-        root /srv/copyparty/share/
-        file_server
-      '';
-      virtualHosts."pastebin.kalebdebre.de".extraConfig = ''
-        # import tailnet_only
-              reverse_proxy  localhost:8088
-      '';
-      virtualHosts."vaultwarden.kalebdebre.de".extraConfig = ''
-        # import tailnet_only
-              reverse_proxy  100.64.0.9:8222{
-              header_up X-Real-IP {remote_host}
-              }
-      '';
+      # extraConfig = ''
+      #   (tailnet_only) {
+      #     @blocked not remote_ip 100.64.0.0/10
+      #     respond @blocked "forbidden" 403
+      #   }
+      # '';
+      virtualHosts = {
+        "kalebdebre.de".extraConfig = ''
+          reverse_proxy localhost:1313
+        '';
+        "copyparty.kalebdebre.de".extraConfig = ''
+          root * /srv/copyparty/share
+          file_server
+        '';
+        "tailscale.kalebdebre.de".extraConfig = ''
+          reverse_proxy localhost:8080
+        '';
+        "pastebin.kalebdebre.de".extraConfig = ''
+          reverse_proxy  localhost:8088
+        '';
+        "jellyfin.kalebdebre.de".extraConfig = ''
+          reverse_proxy htpc:8096
+        '';
+        "vaultwarden.kalebdebre.de".extraConfig = ''
+          reverse_proxy  100.64.0.9:8222{
+          header_up X-Real-IP {remote_host}
+          }
+        '';
+        "actual.kalebdebre.de".extraConfig = ''
+          reverse_proxy  100.64.0.9:3001
+        '';
+      };
     };
   };
   # Tailscale UDP throughput optimizations for subnet router / exit node

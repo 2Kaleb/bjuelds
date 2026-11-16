@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  pkgs-unstable,
   ...
 }:
 {
@@ -108,7 +107,6 @@
     };
     fastfetch = {
       enable = true;
-      package = pkgs-unstable.fastfetch;
       settings = {
         logo = {
           padding = {
@@ -209,7 +207,6 @@
     };
     zellij = {
       enable = true;
-      package = pkgs-unstable.zellij;
     };
     zoxide = {
       enable = true;
@@ -219,8 +216,9 @@
     fish = {
       enable = true;
       shellAliases = {
-        ls = "eza -lg";
+        ls = "eza -lg -s modified";
         ll = "eza -lgTa -s modified";
+        sc = "systemctl";
       };
       functions = {
         listpackages = "nix-store --query --requisites /run/current-system";

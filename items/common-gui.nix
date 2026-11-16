@@ -17,11 +17,13 @@
     jellyfin-desktop
     thunderbird
     # ungoogled-chromium
-    karere
+    pkgs-unstable.karere
     mousam
-    equibop
+    pkgs-unstable.equibop
     trayscale
     seahorse
+    bitwarden-desktop
+    # ladybird
   ];
 
   wayland.windowManager = {
@@ -35,7 +37,6 @@
       # ];
       wf-shell = {
         enable = true;
-        # package=pkgs-unstable.wayfirePlugins.wf-shell;
         settings.background = {
           image = "/etc/nixos/items/wallpaper";
           preserve_aspect = 0;
@@ -126,12 +127,12 @@
   programs = {
     chromium = {
       enable = true;
-      commandLineArgs = [
-        "--enable-features=UseOzonePlatform"
-        "--ozone-platform=wayland"
-        "--enable-wayland-ime"
-        "--wayland-text-input-version=3"
-      ];
+      # commandLineArgs = [
+      #   "--enable-features=UseOzonePlatform"
+      #   "--ozone-platform=wayland"
+      #   "--enable-wayland-ime"
+      #   "--wayland-text-input-version=3"
+      # ];
       package = pkgs.ungoogled-chromium;
     };
     foot =
@@ -166,9 +167,9 @@
     };
     zed-editor = {
       enable = true;
-      package = pkgs-unstable.zed-editor;
       extraPackages = with pkgs; [
         zed-discord-presence
+        copilot-language-server
         nodejs
       ];
       extensions = [
@@ -237,13 +238,13 @@
       extraPortals = with pkgs; [
         xdg-desktop-portal-wlr
         xdg-desktop-portal-gtk
-
       ];
       config = {
         common = {
           default = [ "gtk" ];
           "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
           "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
+          # "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
         };
       };
     };

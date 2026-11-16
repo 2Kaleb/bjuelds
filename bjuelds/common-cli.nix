@@ -6,7 +6,7 @@
   nix.gc = {
     automatic = true;
     dates = "weekly";
-    options = "--delete-older-than 7d";
+    options = "--delete-older-than 30d";
   };
   nixpkgs.config.allowUnfree = true;
   nix.settings.experimental-features = [
@@ -41,7 +41,6 @@
     cpu.intel.updateMicrocode = true;
   };
   # services.fwupd.enable = true;
-  services.udisks2.enable = true; # to enable automounting
   services.getty.autologinUser = "kdebre";
   services.openssh = {
     enable = true;
