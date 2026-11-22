@@ -6,9 +6,14 @@
   nix.gc = {
     automatic = true;
     dates = "weekly";
-    options = "--delete-older-than 30d";
+    options = "--delete-older-than 7d";
   };
-  nixpkgs.config.allowUnfree = true;
+  nixpkgs.config = {
+    allowUnfree = true;
+    problems.handlers = {
+      zfs.broken = "warn"; # or "ignore"
+    };
+  };
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"

@@ -7,28 +7,27 @@
   ];
 
   home.packages = with pkgs; [
-    pdfsam-basic
+    pkgs-unstable.pdfsam-basic
     pkgs-unstable.zotero
     pkgs-unstable.zoom-us
     gimp
     libreoffice
-    onlyoffice-desktopeditors
+    pkgs-unstable.onlyoffice-desktopeditors
     xournalpp
     rnote
     # miktex
     obsidian
-    trilium-desktop
+    pkgs-unstable.trilium-desktop
     # pympress
     # typst
     # losslesscut-bin
     # uxplay
     # pdfpc
-    marktext
-    pi-coding-agent
+    pkgs-unstable.marktext
     # dino
-    # webex
+    webex
     evince
-    nvtopPackages.amd
+    # geogebra6
   ];
 
   services.shikane.settings.profile = [

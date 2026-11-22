@@ -9,12 +9,11 @@
     baobab
     czkawka
     gparted
-    furmark
-    unigine-superposition
-    geekbench
+    # furmark
+    # unigine-superposition
+    # geekbench
     # kdiskmark
     # fio
-    librespeed-cli
     smartmontools
     mediawriter
   ];

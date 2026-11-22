@@ -11,6 +11,7 @@
     edopro
     lsfg-vk
     lsfg-vk-ui
+    jellyfin-desktop
   ];
 
   programs = {

@@ -10,13 +10,8 @@
 
   home.packages = with pkgs; [
     naps2
-    immich-go
-    ausweisapp
-    fusee-nano
     bluetui
     nvtopPackages.amd
-    teamviewer
-    rustdesk
   ];
 
   services.shikane.settings.profile = [

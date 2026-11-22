@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  pkgs-unstable,
   ...
 }:
 {
@@ -14,8 +15,7 @@
       ncdu
       clock-rs
       librespeed-cli
-      rustscan
-      immich-go
+      powershell
       #################
       neovim
       tree-sitter
@@ -26,6 +26,14 @@
       nodejs
       ripgrep
       gcc
+      # unzip # copilot?
+      sqlite # codecompanion
+      copilot-language-server # copilo.lua
+      #######################################
+      # pkgs-unstable.github-copilot-cli
+      # pkgs-unstable.openspec
+      pkgs-unstable.pi-coding-agent
+      pkgs-unstable.deepseek-harness
     ];
     sessionVariables = {
       EDITOR = "nvim";
@@ -33,49 +41,49 @@
     };
   };
 
-  accounts.email.accounts."tu-darmstadt.de" = {
-    primary = true;
-    address = "kaleb.debre@tu-darmstadt.de";
-    realName = "Kaleb Debre";
-    userName = "kt91koru";
-    imap = {
-      host = "mail.tu-darmstadt.de";
-      port = 993;
-      tls.enable = true;
-    };
-    smtp = {
-      host = "smtp.tu-darmstadt.de";
-      port = 465;
-      tls.enable = true;
-    };
-    # signature.command = /home/kdebre/repos/dotfiles/Signatur_Arbeit.html;
-    thunderbird.enable = true;
-    himalaya.enable = true;
-    himalaya.settings = {
-      default = true;
-      email = "kaleb.debre@tu-darmstadt.de";
-      display-name = "Kaleb Debre";
-
-      backend.type = "imap";
-      backend.host = "mail.tu-darmstadt.de";
-      backend.port = 993;
-      backend.login = "kt91koru";
-      backend.encryption.type = "tls";
-      backend.auth.type = "password";
-      backend.auth.keyring = "tu-darmstadt";
-
-      message.send.backend.type = "smtp";
-      message.send.backend.host = "smtp.tu-darmstadt.de";
-      message.send.backend.port = 465;
-      message.send.backend.login = "kt91koru";
-      message.send.backend.encryption.type = "tls";
-      message.send.backend.auth.type = "password";
-      message.send.backend.auth.keyring = "tu-darmstadt";
-    };
-  };
+  # accounts.email.accounts."tu-darmstadt.de" = {
+  #   primary = true;
+  #   address = "kaleb.debre@tu-darmstadt.de";
+  #   realName = "Kaleb Debre";
+  #   userName = "kt91koru";
+  #   imap = {
+  #     host = "mail.tu-darmstadt.de";
+  #     port = 993;
+  #     tls.enable = true;
+  #   };
+  #   smtp = {
+  #     host = "smtp.tu-darmstadt.de";
+  #     port = 465;
+  #     tls.enable = true;
+  #   };
+  #   # signature.command = /home/kdebre/repos/dotfiles/Signatur_Arbeit.html;
+  #   thunderbird.enable = true;
+  #   himalaya.enable = true;
+  #   himalaya.settings = {
+  #     default = true;
+  #     email = "kaleb.debre@tu-darmstadt.de";
+  #     display-name = "Kaleb Debre";
+  #
+  #     backend.type = "imap";
+  #     backend.host = "mail.tu-darmstadt.de";
+  #     backend.port = 993;
+  #     backend.login = "kt91koru";
+  #     backend.encryption.type = "tls";
+  #     backend.auth.type = "password";
+  #     backend.auth.keyring = "tu-darmstadt";
+  #
+  #     message.send.backend.type = "smtp";
+  #     message.send.backend.host = "smtp.tu-darmstadt.de";
+  #     message.send.backend.port = 465;
+  #     message.send.backend.login = "kt91koru";
+  #     message.send.backend.encryption.type = "tls";
+  #     message.send.backend.auth.type = "password";
+  #     message.send.backend.auth.keyring = "tu-darmstadt";
+  #   };
+  # };
 
   programs = {
-    distrobox.enable = true;
+    # distrobox.enable = true;
     # himalaya.enable = true;
     git = {
       enable = true;
@@ -99,6 +107,7 @@
     #     stylua
     #     nodejs-slim
     #     ripgrep
+    # copilot-language-server
     #   ];
     # };
     bat = {
@@ -204,6 +213,7 @@
     tealdeer.enable = true;
     yazi = {
       enable = true;
+      enableFishIntegration = true;
     };
     zellij = {
       enable = true;
@@ -219,12 +229,12 @@
         ls = "eza -lg -s modified";
         ll = "eza -lgTa -s modified";
         sc = "systemctl";
+        jc = "journalctl";
       };
       functions = {
         listpackages = "nix-store --query --requisites /run/current-system";
         listapplications = "echo '/etc/profiles/per-user/kdebre/share:/run/current-system/sw/share' | tr ':' '\\n' | sort | uniq | xargs -I {} find {} -name '*.desktop'";
         listbinaries = "ls -1 /etc/profiles/per-user/kdebre/bin /run/current-system/sw/bin | sort | uniq";
-
       };
     };
   };

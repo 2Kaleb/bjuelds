@@ -17,6 +17,7 @@
     handbrake
     dufs
     smartmontools
+    mediainfo
   ];
   networking = {
     hostName = "htpc";
@@ -137,8 +138,112 @@
   users.groups.media = { };
   systemd.services.shoko.serviceConfig.SupplementaryGroups = "media";
 
+  virtualisation.oci-containers = {
+    containers.tuliprox = {
+      image = "ghcr.io/euzu/tuliprox-alpine:dev";
+      user = "1000:1000";
+      # podman.user = "kdebre";
+      # pull = "newer";
+      environment = {
+        TZ = "Europe/Berlin";
+      };
+      workdir = "/app";
+      ports = [
+        "100.64.0.15:8901:8901"
+        "100.64.0.15:5004:5004"
+      ];
+      volumes = [
+        "/var/lib/tuliprox/config:/app/config"
+        "/var/lib/tuliprox/data:/app/data"
+        "/var/lib/tuliprox/backup:/app/backup"
+        "/var/lib/tuliprox/downloads:/app/downloads"
+        "/var/lib/tuliprox/cache:/app/cache"
+      ];
+    };
+  };
+  # sourceSettings = {
+  #   sources = [
+  #     {
+  #       inputs = [
+  #         {
+  #           name = "iptv-org-ethiopia";
+  #           type = "m3u";
+  #           url = "https://iptv-org.github.io/iptv/countries/et.m3u";
+  #         }
+  #         {
+  #           name = "iptv-org-germany";
+  #           type = "m3u";
+  #           url = "https://iptv-org.github.io/iptv/countries/de.m3u";
+  #         }
+  #         {
+  #           name = "iptv-org-sports";
+  #           type = "m3u";
+  #           url = "https://iptv-org.github.io/iptv/categories/sports.m3u";
+  #         }
+  #       ];
+  #       # inputs = [
+  #       #   "iptv-org-ethiopia"
+  #       #   "iptv-org-germany"
+  #       #   "iptv-org-sports"
+  #       # ];
+  #
+  #       targets = [
+  #         {
+  #           filter = "!all_channels!";
+  #           name = "iptv-org";
+  #           output = [ { type = "xtream"; } ];
+  #         }
+  #       ];
+  #     }
+  #   ];
+  #   templates = [
+  #     {
+  #       name = "all_channels";
+  #       value = ''Title ~ ".*"'';
+  #     }
+  #   ];
+  # };
+  # apiProxySettings = {
+  #   server = [
+  #     {
+  #       host = "100.64.0.15";
+  #       message = "Welcome to tuliprox";
+  #       name = "default";
+  #       port = 8901;
+  #       protocol = "http";
+  #       timezone = "Europe/Paris";
+  #     }
+  #     # {
+  #     #   host = "tuliprox.mydomain.tv";
+  #     #   message = "Welcome to tuliprox";
+  #     #   name = "external";
+  #     #   port = 443;
+  #     #   protocol = "https";
+  #     #   timezone = "Europe/Paris";
+  #     # }
+  #   ];
+  #   user = [
+  #     {
+  #       credentials = [
+  #         {
+  #           # exp_date = 1672705545;
+  #           # max_connections = 1;
+  #           password = "secret1";
+  #           proxy = "reverse";
+  #           server = "default";
+  #           # status = "Active";
+  #           # token = "token1";
+  #           username = "test1";
+  #         }
+  #       ];
+  #       target = "iptv-org";
+  #     }
+  #   ];
+  # };
+  # };
   services = {
     yamtrack = {
+      # use NixOS module from
       enable = true;
       package = pkgs-yamtrack.yamtrack;
       virtualHost = "yamtrack";
@@ -153,109 +258,21 @@
       webui = pkgs-unstable.shoko-webui;
       openFirewall = true;
     };
-    tuliprox = {
-      enable = true;
-      systemSettings = {
-        api = {
-          host = "100.64.0.15";
-          port = 8901;
-        };
-        web_ui = {
-          enabled = true;
-        };
-      };
-      sourceSettings = {
-        sources = [
-          {
-            inputs = [
-              {
-                name = "iptv-org-ethiopia";
-                type = "m3u";
-                url = "https://iptv-org.github.io/iptv/countries/et.m3u";
-              }
-              {
-                name = "iptv-org-germany";
-                type = "m3u";
-                url = "https://iptv-org.github.io/iptv/countries/de.m3u";
-              }
-              {
-                name = "iptv-org-sports";
-                type = "m3u";
-                url = "https://iptv-org.github.io/iptv/categories/sports.m3u";
-              }
-            ];
-            # inputs = [
-            #   "iptv-org-ethiopia"
-            #   "iptv-org-germany"
-            #   "iptv-org-sports"
-            # ];
-
-            targets = [
-              {
-                filter = "!all_channels!";
-                name = "iptv-org";
-                output = [ { type = "xtream"; } ];
-              }
-            ];
-          }
-        ];
-        templates = [
-          {
-            name = "all_channels";
-            value = ''Title ~ ".*"'';
-          }
-        ];
-      };
-      apiProxySettings = {
-        server = [
-          {
-            host = "100.64.0.15";
-            message = "Welcome to tuliprox";
-            name = "default";
-            port = 8901;
-            protocol = "http";
-            timezone = "Europe/Paris";
-          }
-          # {
-          #   host = "tuliprox.mydomain.tv";
-          #   message = "Welcome to tuliprox";
-          #   name = "external";
-          #   port = 443;
-          #   protocol = "https";
-          #   timezone = "Europe/Paris";
-          # }
-        ];
-        user = [
-          {
-            credentials = [
-              {
-                # exp_date = 1672705545;
-                # max_connections = 1;
-                password = "secret1";
-                proxy = "reverse";
-                server = "default";
-                # status = "Active";
-                # token = "token1";
-                username = "test1";
-              }
-            ];
-            target = "iptv-org";
-          }
-        ];
-      };
-    };
     sonarr = {
       enable = true;
+      package = pkgs-unstable.sonarr;
       group = "media";
       openFirewall = true;
     };
     radarr = {
       enable = true;
+      package = pkgs-unstable.radarr;
       group = "media";
       openFirewall = true;
     };
     sabnzbd = {
       enable = true;
+      package = pkgs-unstable.sabnzbd;
       group = "media";
       openFirewall = true;
     };
@@ -279,6 +296,7 @@
     };
     bazarr = {
       enable = true;
+      package = pkgs-unstable.bazarr;
       group = "media";
       openFirewall = true;
     };
@@ -305,6 +323,11 @@
       enable = true;
       package = pkgs-unstable.paperless-ngx;
       address = "100.64.0.15";
+      environmentFile = "/run/secrets/paperless";
+      settings = {
+        # PAPERLESS_SECRET_KEY=;
+        PAPERLESS_ENABLE_NLTK = false;
+      };
       # domain = "paperless.kalebdebre.de";
     };
     immich = {

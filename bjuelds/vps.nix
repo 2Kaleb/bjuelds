@@ -25,6 +25,7 @@
     go
     hugo
     ethtool
+    texliveFull
   ];
 
   nix.settings.trusted-users = [ "kdebre" ];
@@ -169,6 +170,13 @@
         dns = {
           magic_dns = true;
           base_domain = "magicdns.ts.net";
+          extra_records = ''
+            [ {
+              name = "jellyfin.kalebdebre.de";
+              type = "A";
+              example = "100.64.0.5:8096";
+            } ]
+          '';
           nameservers.global = [
             "9.9.9.9"
             "149.112.112.112"
@@ -363,7 +371,7 @@
                   mountpoint = "/.swapvol";
                   mountOptions = [ "noatime" ];
                   swap = {
-                    swapfile.size = "4G";
+                    swapfile.size = "2G";
                   };
                 };
               };

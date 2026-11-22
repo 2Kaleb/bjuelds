@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ pkgs, lib, ... }: {
 
   environment.pathsToLink = [
     "/share/applications"
@@ -19,22 +19,21 @@
   services.dbus.implementation = "broker";
   services.greetd = {
     enable = true;
-    restart = false;
-    settings = rec {
+    restart = lib.mkForce false;
+    settings = {
       initial_session = {
         command = "${pkgs.uwsm}/bin/uwsm start default";
         user = "kdebre";
       };
-      default_session = initial_session;
+      # default_session = initial_session;
+      default_session = {
+        command = "${pkgs.greetd}/bin/agreety -c /bin/sh";
+        user = "greeter";
+      };
     };
   };
-  nixpkgs.config.permittedInsecurePackages = [
-    "electron-40.10.5"
-    # "frefox-esr-140-unwrapped"
-    # "frefox-esr-140"
-    # "firefox-esr-140-bin-unwrapped"
-    # "firefox-esr-140-bin-unwrapped-140.17.0esr"
-  ];
+  # nixpkgs.config.permittedInsecurePackages = [
+  # ];
   # Securtiy #
   security.pam.services.swaylock = { };
   security.polkit.enable = true;

@@ -8,10 +8,7 @@
   ];
   environment.systemPackages = with pkgs; [
     davinci-resolve
-    clinfo
     llama-cpp-rocm
-    # termurin-jre-bin
-    openjdk
   ];
   services.home-assistant.enable = true;
   # services.udev.extraRules=  ''
@@ -86,6 +83,16 @@
       options = [
         "user"
         "noauto"
+      ];
+    };
+    "/home/kdebre/mnt/nethome" = {
+      device = "//venediger.nt.e-technik.tu-darmstadt.de/kd7bi";
+      fsType = "cifs";
+      options = [
+        "noauto"
+        "uid=1000"
+        "gid=100"
+        "credentials=/home/kdebre/.secrets-nethome"
       ];
     };
   };

@@ -13,17 +13,16 @@
     kdePackages.ark
     networkmanagerapplet
     qimgv
-    mpv
-    jellyfin-desktop
     thunderbird
     # ungoogled-chromium
     pkgs-unstable.karere
     mousam
     pkgs-unstable.equibop
-    trayscale
-    seahorse
     bitwarden-desktop
     # ladybird
+    rustdesk
+    tor-browser
+    mullvad-browser
   ];
 
   wayland.windowManager = {
@@ -70,7 +69,7 @@
           command_sleep = "systemctl sleep";
           command_logout = "uwsm stop";
           command_reboot = "systemctl reboot";
-          command_screenshot = ''grim -g "$(slurp -d)" - | wl-copy'';
+          command_screenshot = ''sleep 1;grim -g "$(slurp -d)" - | wl-copy'';
           command_poweroff = "systemctl poweroff";
           command_terminal = "foot";
           command_filemanager = "nemo";
@@ -238,13 +237,14 @@
       extraPortals = with pkgs; [
         xdg-desktop-portal-wlr
         xdg-desktop-portal-gtk
+        gnome-keyring
       ];
       config = {
         common = {
           default = [ "gtk" ];
           "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
           "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
-          # "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+          "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
         };
       };
     };

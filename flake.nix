@@ -2,9 +2,9 @@
   description = "A simple NixOS flake";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # nixos-hardware.url = "github:NixOS/nixos-hardware/master";
@@ -42,7 +42,14 @@
     }:
     let
       system = "aarch64-linux";
-      pkgs = import nixpkgs { inherit system; };
+      pkgs = import nixpkgs {
+        inherit system;
+        # config = {
+        #   problems.handlers = {
+        #     zfs.broken = "warn"; # or "ignore"
+        #   };
+        # };
+      };
       pkgs-unstable = import nixpkgs-unstable { inherit system; };
     in
     {
@@ -237,9 +244,17 @@
             ./bjuelds/custom-iso.nix
             home-manager.nixosModules.home-manager
             {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.users.kdebre = import ./items/custom-iso.nix;
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                users.kdebre = import ./items/custom-iso.nix;
+                extraSpecialArgs = {
+                  pkgs-unstable = import nixpkgs-unstable {
+                    config.allowUnfree = true;
+                    inherit system;
+                  };
+                };
+              };
             }
           ];
         };
