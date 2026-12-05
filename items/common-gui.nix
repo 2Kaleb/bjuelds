@@ -1,4 +1,5 @@
-{ pkgs, pkgs-unstable, ... }: {
+{ pkgs, pkgs-unstable, ... }:
+{
 
   home.packages = with pkgs; [
     brightnessctl
@@ -20,7 +21,6 @@
     pkgs-unstable.equibop
     bitwarden-desktop
     # ladybird
-    rustdesk
     tor-browser
     mullvad-browser
   ];

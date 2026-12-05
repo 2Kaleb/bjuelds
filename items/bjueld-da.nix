@@ -12,6 +12,7 @@
     naps2
     bluetui
     nvtopPackages.amd
+    rustdesk
   ];
 
   services.shikane.settings.profile = [

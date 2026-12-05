@@ -2,7 +2,6 @@
 {
 
   home.packages = with pkgs; [
-    streamlink-twitch-gui-bin
     streamlink
     mpv
     piper

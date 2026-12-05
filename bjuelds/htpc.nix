@@ -46,71 +46,25 @@
     LIBVA_DRIVER_NAME = "iHD";
   };
 
-  # fileSystems = {
-  #   "/boot" = {
-  #     device = "/dev/sda1";
-  #     fsType = "vfat";
-  #     options = [
-  #       "fmask=0022"
-  #       "dmask=0022"
-  #     ];
-  #   };
-  #   "/" = {
-  #     device = "/dev/sda2";
-  #     fsType = "btrfs";
-  #     options = [
-  #       "compress=zstd"
-  #       "subvol=root"
-  #     ];
-  #   };
-  #
-  #   "/home" = {
-  #     device = "/dev/sda2";
-  #     fsType = "btrfs";
-  #     options = [
-  #       "compress=zstd"
-  #       "subvol=home"
-  #     ];
-  #   };
-  #
-  #   "/nix" = {
-  #     device = "/dev/sda2";
-  #     fsType = "btrfs";
-  #     options = [
-  #       "compress=zstd"
-  #       "subvol=nix"
-  #       "noatime"
-  #     ];
-  #   };
-  #   "/swap" = {
-  #     device = "/dev/sda2";
-  #     fsType = "btrfs";
-  #     options = [
-  #       "noatime"
-  #       "subvol=swap"
-  #     ];
-  #   };
-  # };
-
-  swapDevices = [
-    {
-      device = "/var/lib/swapfile";
-      size = 8 * 1024;
-    }
-  ];
+  # swapDevices = [
+  #   {
+  #     device = "/var/lib/swapfile";
+  #     size = 8 * 1024;
+  #   }
+  # ];
   fileSystems = {
-    "/" = {
-      device = "/dev/disk/by-id/ata-INTENSO_FD07075B1E1200145487-part2";
-      fsType = "ext4";
-    };
-    "/boot" = {
-      device = "/dev/disk/by-id/ata-INTENSO_FD07075B1E1200145487-part1";
-      fsType = "vfat";
-      options = [
-        "fmask=0077"
-        "dmask=0077"
-      ];
-    };
+    # "/" = {
+    #   device = "/dev/disk/by-id/ata-INTENSO_FD07075B1E1200145487-part2";
+    #   fsType = "ext4";
+    # };
+    # "/boot" = {
+    #   device = "/dev/disk/by-id/ata-INTENSO_FD07075B1E1200145487-part1";
+    #   fsType = "vfat";
+    #   options = [
+    #     "fmask=0077"
+    #     "dmask=0077"
+    #   ];
+    # };
     "/srv/media" = {
       device = "/dev/disk/by-id/ata-ST4000DM004-2CV104_ZFN1QPHY";
       fsType = "btrfs";
@@ -120,18 +74,67 @@
       ];
     };
   };
-
-  boot = {
-    # kernelParams = [ "i915.enable_guc=2" ];
-    kernelModules = [ "kvm-intel" ];
-    initrd.availableKernelModules = [
-      "xhci_pci"
-      "ahci"
-      "nvme"
-      "usb_storage"
-      "sd_mod"
-    ];
+  disko.devices = {
+    disk.main = {
+      type = "disk";
+      device = "/dev/sde";
+      content = {
+        type = "gpt";
+        partitions = {
+          esp = {
+            name = "ESP";
+            size = "500M";
+            type = "EF00";
+            content = {
+              type = "filesystem";
+              format = "vfat";
+              mountpoint = "/boot";
+              mountOptions = [ "umask=0077" ];
+            };
+          };
+          root = {
+            size = "100%";
+            content = {
+              type = "btrfs";
+              extraArgs = [ "-f" ]; # Override existing partition
+              subvolumes = {
+                "/root" = {
+                  mountpoint = "/";
+                  mountOptions = [ "compress=zstd" ];
+                };
+                "/nix" = {
+                  mountpoint = "/nix";
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                  ];
+                };
+                "/swap" = {
+                  mountpoint = "/.swapvol";
+                  mountOptions = [ "noatime" ];
+                  swap = {
+                    swapfile.size = "8G";
+                  };
+                };
+              };
+            };
+          };
+        };
+      };
+    };
   };
+
+  # boot = {
+  #   # kernelParams = [ "i915.enable_guc=2" ];
+  #   kernelModules = [ "kvm-intel" ];
+  #   initrd.availableKernelModules = [
+  #     "xhci_pci"
+  #     "ahci"
+  #     "nvme"
+  #     "usb_storage"
+  #     "sd_mod"
+  #   ];
+  # };
 
   system.stateVersion = "24.05";
 

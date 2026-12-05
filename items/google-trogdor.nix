@@ -15,8 +15,13 @@
     pkgs-unstable.zotero
     bluetui
     moonlight-qt
+    xwayland-satellite
+    xournalpp
+    libreoffice
+    # onlyoffice-desktopeditors
   ];
 
+  wayland.windowManager.wayfire.enable = lib.mkForce false;
   programs.foot.settings.main.font = lib.mkForce "Adwaita Mono:size=10";
   services.swayidle.enable = lib.mkForce false;
   services.shikane.settings.profile = [
@@ -52,9 +57,13 @@
     }
   ];
 
-  xdg.systemDirs.data = [
-    "/home/kdebre/.nix-profile/share"
-    "/home/kdebre/.local/share/flatpak/exports/share"
-    "/var/lib/flatpak/exports/share"
-  ];
+  xdg = {
+    enable = true;
+    portal.enable = lib.mkForce false;
+    systemDirs.data = [
+      "/home/kdebre/.nix-profile/share"
+      "/home/kdebre/.local/share/flatpak/exports/share"
+      "/var/lib/flatpak/exports/share"
+    ];
+  };
 }
