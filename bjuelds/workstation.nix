@@ -8,10 +8,7 @@
 
   services = {
     printing = {
-      enable = true;
-      drivers = with pkgs; [
-        hplip
-      ];
+      enable = true; # dnssd://EPSON%20ET-2820%20Series._ipp._tcp.local/?uuid=cfe92100-67c4-11d4-a45f-a4d73c2ed8fe
     };
   };
 

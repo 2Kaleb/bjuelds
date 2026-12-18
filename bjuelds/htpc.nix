@@ -9,19 +9,23 @@
   imports = [
     ./common-cli.nix
   ];
+  users.users.kdebre = {
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMR5MeTKnY2McxkQKmnLnVjAgkBFQC2XvOI+Sxb/UymV 2025"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGtNV56xAAEhtszRGcqF+lqoMb30tMXyRSLzjbsqD1kD nolimithost" # htpc <-- vps
+    ];
+  };
   environment.systemPackages = with pkgs; [
     intel-gpu-tools
     nvtopPackages.intel
-    mkvtoolnix-cli
     fzf
-    handbrake
-    dufs
-    smartmontools
     mediainfo
+    czkawka
   ];
   networking = {
     hostName = "htpc";
     firewall.allowedTCPPorts = [
+      8111 # shoko
       8901 # tuliprox
       28981 # paperless
       80 # yamtrack
@@ -77,7 +81,7 @@
   disko.devices = {
     disk.main = {
       type = "disk";
-      device = "/dev/sde";
+      device = "/dev/disk/by-id/ata-INTENSO_FD07075B1E1200145487";
       content = {
         type = "gpt";
         partitions = {
@@ -124,27 +128,27 @@
     };
   };
 
-  # boot = {
-  #   # kernelParams = [ "i915.enable_guc=2" ];
-  #   kernelModules = [ "kvm-intel" ];
-  #   initrd.availableKernelModules = [
-  #     "xhci_pci"
-  #     "ahci"
-  #     "nvme"
-  #     "usb_storage"
-  #     "sd_mod"
-  #   ];
-  # };
+  boot = {
+    # kernelParams = [ "i915.enable_guc=2" ];
+    kernelModules = [ "kvm-intel" ];
+    initrd.availableKernelModules = [
+      "xhci_pci"
+      "ahci"
+      "nvme"
+      "usb_storage"
+      "sd_mod"
+    ];
+  };
 
   system.stateVersion = "24.05";
 
   users.groups.media = { };
-  systemd.services.shoko.serviceConfig.SupplementaryGroups = "media";
+  # systemd.services.shoko.serviceConfig.SupplementaryGroups = "media";
 
   virtualisation.oci-containers = {
     containers.tuliprox = {
-      image = "ghcr.io/euzu/tuliprox-alpine:dev";
-      user = "1000:1000";
+      image = "ghcr.io/euzu/tuliprox-alpine:latest";
+      user = "1000:1000"; # kdebre:media
       # podman.user = "kdebre";
       # pull = "newer";
       environment = {
@@ -161,6 +165,25 @@
         "/var/lib/tuliprox/backup:/app/backup"
         "/var/lib/tuliprox/downloads:/app/downloads"
         "/var/lib/tuliprox/cache:/app/cache"
+      ];
+    };
+    containers.shoko = {
+      image = "ghcr.io/shokoanime/server:latest";
+      # user = "1000:1000"; # kdebre:media
+      # podman.user = "kdebre";
+      # pull = "newer";
+      environment = {
+        PUID = "1000";
+        PGID = "1000";
+        SHOKO_PORT = "8111";
+        TZ = "Europe/Berlin";
+      };
+      ports = [
+        "100.64.0.15:8111:8111"
+      ];
+      volumes = [
+        "/var/lib/shoko:/home/shoko/.shoko"
+        "/srv/media/anime:/mnt/anime"
       ];
     };
   };
@@ -255,12 +278,12 @@
         ADMIN_ENABLED = "True";
       };
     };
-    shoko = {
-      enable = true;
-      package = pkgs-unstable.shoko;
-      webui = pkgs-unstable.shoko-webui;
-      openFirewall = true;
-    };
+    # shoko = {
+    #   enable = true;
+    #   package = pkgs-unstable.shoko;
+    #   webui = pkgs-unstable.shoko-webui;
+    #   openFirewall = true;
+    # };
     sonarr = {
       enable = true;
       package = pkgs-unstable.sonarr;
@@ -328,7 +351,7 @@
       address = "100.64.0.15";
       environmentFile = "/run/secrets/paperless";
       settings = {
-        # PAPERLESS_SECRET_KEY=;
+        # PAPERLESS_SECRET_KEY="";
         PAPERLESS_ENABLE_NLTK = false;
       };
       # domain = "paperless.kalebdebre.de";

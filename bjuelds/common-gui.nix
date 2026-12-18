@@ -7,8 +7,8 @@
   # services #
   services.gnome.gnome-keyring.enable = true;
   services.seatd.enable = true;
-  services.gvfs.enable = true;
   services.udisks2.enable = true; # to enable automounting
+  services.gvfs.enable = true;
   services.pipewire = {
     enable = true;
     alsa.enable = true;

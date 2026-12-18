@@ -18,14 +18,16 @@
   };
   services.openssh.settings = {
     StreamLocalBindUnlink = true;
+    X11Forwarding = true;
   };
+  services.xserver.enable = true;
   users.users.kdebre.extraGroups = [ "headscale" ];
   users.users.caddy.extraGroups = [ "copyparty" ];
   environment.systemPackages = with pkgs; [
+    # texliveFull
     go
     hugo
     ethtool
-    texliveFull
   ];
 
   nix.settings.trusted-users = [ "kdebre" ];
@@ -38,22 +40,37 @@
   #     };
 
   services = {
+    nginx.virtualHosts."romm.kalebdebre.de" = {
+      listen = [
+        {
+          addr = "127.0.0.1";
+          port = 8083;
+        }
+      ];
+    };
     romm = {
       enable = true;
-      listenAddress = "100.64.0.9";
-      nginx.enable = false;
-      port = 8082;
+      listenAddress = "127.0.0.1";
+      port = 8082; # API
+      nginx = {
+        enable = true;
+        virtualHost = "romm.kalebdebre.de";
+      };
+      extraEnvironment = {
+        ROMM_BASE_URL = "https://romm.kalebdebre.de";
+        ROMM_SESSION_SECURE_COOKIE = "true";
+      };
     };
     actual = {
       enable = true;
       openFirewall = true;
       settings = {
-        hostname = "100.64.0.9";
+        hostname = "127.0.0.1";
         port = 3001;
       };
     };
     goeland = {
-      enable = true;
+      enable = false;
       schedule = "weekly";
       settings = {
         run-at-startup = false;
@@ -62,7 +79,7 @@
           host = "smtp.web.de";
           port = 587;
           username = "kalebdebre";
-          password_file = /home/kdebre/bjuelds/secrets/.secret-goeland; # ../../secrets/.secret-goeland;
+          password_file = /home/kdebre/bjuelds/secrets/.secret-goeland; # ../../secrets/.secret-goeland; MOVE TO /RUN
         };
         sources = {
           smartwatch = {
@@ -97,11 +114,12 @@
     };
     gitea = {
       enable = true;
+      settings.server.ROOT_URL = "http://vps:3000";
     };
     trilium-server = {
       enable = true;
       port = 8394;
-      host = "100.64.0.9";
+      host = "127.0.0.1";
     };
     copyparty = {
       enable = true;
@@ -113,7 +131,7 @@
         daw = true;
       };
       accounts = {
-        kdebre.passwordFile = "/home/kdebre/bjuelds/secrets/.secret-copyparty-kdebre";
+        kdebre.passwordFile = "/home/kdebre/bjuelds/secrets/.secret-copyparty-kdebre"; # MOVE TO /RUN
       };
       volumes = {
         "/" = {
@@ -131,7 +149,7 @@
       };
     };
     anki-sync-server = {
-      enable = true;
+      enable = false;
       openFirewall = true;
       port = 27701;
       address = "100.64.0.9";
@@ -153,7 +171,7 @@
       enable = true;
       config = {
         DOMAIN = "https://vaultwarden.kalebdebre.de";
-        ROCKET_ADDRESS = "100.64.0.9";
+        ROCKET_ADDRESS = "127.0.0.1";
         ROCKET_PORT = 8222;
         ROCKET_LOG = "critical";
       };
@@ -161,7 +179,7 @@
     tailscale.useRoutingFeatures = lib.mkForce "both";
     headscale = {
       enable = true;
-      package = pkgs-unstable.headscale;
+      # package = pkgs-unstable.headscale;
       # user = "kdebre";
       address = "127.0.0.1";
       port = 8080;
@@ -170,13 +188,13 @@
         dns = {
           magic_dns = true;
           base_domain = "magicdns.ts.net";
-          extra_records = ''
-            [ {
-              name = "jellyfin.kalebdebre.de";
-              type = "A";
-              example = "100.64.0.5:8096";
-            } ]
-          '';
+          # extra_records = ''
+          #   [ {
+          #     name = "jellyfin.kalebdebre.de";
+          #     type = "A";
+          #     example = "100.64.0.5:8096";
+          #   } ]
+          # '';
           nameservers.global = [
             "9.9.9.9"
             "149.112.112.112"
@@ -218,7 +236,7 @@
       };
     };
     searx = {
-      enable = true;
+      enable = false;
       settings = {
         server.port = 8888;
         server.bind_address = "100.64.0.9";
@@ -255,16 +273,32 @@
         "pastebin.kalebdebre.de".extraConfig = ''
           reverse_proxy  localhost:8088
         '';
-        "jellyfin.kalebdebre.de".extraConfig = ''
-          reverse_proxy htpc:8096
+        "trilium.kalebdebre.de".extraConfig = ''
+          reverse_proxy  localhost:8394
         '';
         "vaultwarden.kalebdebre.de".extraConfig = ''
-          reverse_proxy  100.64.0.9:8222{
+          reverse_proxy  localhost:8222{
           header_up X-Real-IP {remote_host}
           }
         '';
         "actual.kalebdebre.de".extraConfig = ''
-          reverse_proxy  100.64.0.9:3001
+          reverse_proxy  localhost:3001
+        '';
+        "romm.kalebdebre.de".extraConfig = ''
+          encode zstd gzip
+          header {
+            Strict-Transport-Security "max-age=31536000;"
+            X-XSS-Protection "1; mode=block"
+            X-Frame-Options "SAMEORIGIN"
+            X-Robots-Tag "noindex, nofollow"
+            -Server
+            -X-Powered-By
+          }
+          reverse_proxy localhost:8083
+        '';
+        ####
+        "jellyfin.kalebdebre.de".extraConfig = ''
+          reverse_proxy htpc:8096
         '';
       };
     };
@@ -290,10 +324,10 @@
       80
       443
       3000 # gitea
-      3001 # actual
+      # 3001 # actual
       3923 # copyparty
-      8222 # vaultwarden
-      8394 # trilium
+      # 8222 # vaultwarden
+      # 8394 # trilium
       8888 # searx
     ];
 
@@ -371,7 +405,7 @@
                   mountpoint = "/.swapvol";
                   mountOptions = [ "noatime" ];
                   swap = {
-                    swapfile.size = "2G";
+                    swapfile.size = "4G";
                   };
                 };
               };

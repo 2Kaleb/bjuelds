@@ -1,38 +1,49 @@
-{ pkgs, moonshine, ... }:
+{ pkgs, ... }:
 {
-  imports = [
-    moonshine.nixosModules.default
+  # imports = [
+  #   moonshine.nixosModules.default
+  # ];
+  environment.systemPackages = with pkgs; [
+    eden
+    ryubing
   ];
   users.users.kdebre.extraGroups = [
     "moonshine"
     "gamemode"
-    "input"
   ];
   services.moonshine = {
     enable = true;
     user = "kdebre";
-    uid = 1000;
-    openFirewall = true;
+    # firewallInterfaces = [ "tailscale0" ];
     settings = {
       application = [
         {
           title = "Steam";
           command = [
-            "/run/current-system/sw/bin/steam"
+            "steam"
             "steam://open/bigpicture"
           ];
-          stdout = "journal";
-          stderr = "journal";
-          # 	  pre_command = [["${pkgs.wlr-randr}/bin/wlr-randr" "--output" "HDMI-A-1" "--off" "--output" "DP-1" "--off"]];
-          # post_command = [["${pkgs.wlr-randr}/bin/wlr-randr" "--output" "HDMI-A-1" "--on" "--output" "DP-1" "--on"]];
+          steam_integration = true;
+          # stdout = "journal";
+          # stderr = "journal";
+          # pre_command = [
+          #   [
+          #     "wlr-randr --output HDMI-A-1 --off --output DP-1--off"
+          #   ]
+          # ];
+          # post_command = [
+          #   [
+          #     "wlr-randr --output HDMI-A-1 --on --output DP-1--on"
+          #   ]
+          # ];
         }
         {
           title = "Jellyfin";
           command = [
             "${pkgs.jellyfin-desktop}/bin/jellyfin-desktop"
           ];
-          stdout = "journal";
-          stderr = "journal";
+          # stdout = "journal";
+          # stderr = "journal";
           # 	  pre_command = [["${pkgs.wlr-randr}/bin/wlr-randr" "--output" "HDMI-A-1" "--off" "--output" "DP-1" "--off"]];
           # post_command = [["${pkgs.wlr-randr}/bin/wlr-randr" "--output" "HDMI-A-1" "--on" "--output" "DP-1" "--on"]];
         }

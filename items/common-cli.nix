@@ -29,7 +29,7 @@
       nodejs
       ripgrep
       gcc
-      # unzip # copilot?
+      unzip # lazy
       sqlite # codecompanion
       copilot-language-server # copilo.lua
       #######################################
@@ -229,10 +229,13 @@
     fish = {
       enable = true;
       shellAliases = {
-        ls = "eza -lg -s modified";
-        ll = "eza -lgTa -s modified";
+        ls = "eza -lg";
+        ll = "eza -lgT";
+        lD = "eza -lgTD";
+        lL = "eza -lgTDL=";
         sc = "systemctl";
         jc = "journalctl";
+        lsblk = "lsblk --fs";
       };
       functions = {
         listpackages = "nix-store --query --requisites /run/current-system";

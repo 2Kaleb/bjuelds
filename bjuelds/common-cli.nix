@@ -5,14 +5,11 @@
   nix.optimise.dates = [ "23:00" ];
   nix.gc = {
     automatic = true;
-    dates = "weekly";
+    dates = "daily";
     options = "--delete-older-than 7d";
   };
   nixpkgs.config = {
     allowUnfree = true;
-    problems.handlers = {
-      zfs.broken = "warn"; # or "ignore"
-    };
   };
   nix.settings.experimental-features = [
     "nix-command"
@@ -23,7 +20,7 @@
     loader = {
       systemd-boot = {
         enable = true;
-        # edk2-uefi-shell.enable = true;
+        memtest86.enable = true;
       };
       # efi.canTouchEfiVariables = true;
       timeout = 30;

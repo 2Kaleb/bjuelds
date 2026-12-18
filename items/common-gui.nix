@@ -11,18 +11,18 @@
     pwvucontrol
     catppuccin-cursors.latteDark
     nemo
+    gnome-disk-utility
     kdePackages.ark
     networkmanagerapplet
     qimgv
     thunderbird
-    # ungoogled-chromium
+    ungoogled-chromium
     pkgs-unstable.karere
     mousam
     pkgs-unstable.equibop
     bitwarden-desktop
     # ladybird
-    tor-browser
-    mullvad-browser
+    librewolf
   ];
 
   wayland.windowManager = {
@@ -47,6 +47,7 @@
         autostart = {
           autostart_wf_shell = false;
           wf_background = "wf-background";
+          wf_autostart = "fish ~/.wayfire-autostart.fish";
         };
         core = {
           plugins = "alpha animate autostart command cube expo fast-switcher foreign-toplevel grid gtk-shell idle invert input-method-v1 move oswitch preserve-output place resize scale session-lock shortcuts-inhibit simple-tile switcher vswipe vswitch wayfire-shell window-rules wm-actions wobbly wrot zoom";
@@ -170,6 +171,8 @@
         zed-discord-presence
         copilot-language-server
         nodejs
+        # ruff
+        # ty
       ];
       extensions = [
         "nix"

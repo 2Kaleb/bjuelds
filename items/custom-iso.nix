@@ -16,5 +16,6 @@
     # fio
     smartmontools
     mediawriter
+    electrum
   ];
 }

@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  pkgs-unstable,
+  lib,
+  ...
+}:
 
 {
   imports = [
@@ -9,12 +14,10 @@
   environment.systemPackages = with pkgs; [
     davinci-resolve
     llama-cpp-rocm
+    rustdesk
+    pkgs-unstable.electrum
   ];
-  services.home-assistant.enable = true;
-  # services.udev.extraRules=  ''
-  # SUBSYSTEM=="usb", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="3000", GROUP="plugdev", MODE="0666"
-  # '';
-  # users.groups.plugdev=[];
+  # services.home-assistant.enable = true;
   hardware.bluetooth.enable = true;
   environment.variables = {
     RUSTICL_ENABLE = "radeonsi"; # # Enables Rusticl (OpenCL) support for davinci-resolve
@@ -42,7 +45,6 @@
     qemu.package = pkgs.qemu_kvm;
   };
   users.users.kdebre.extraGroups = [
-    "plugdev"
     "libvirtd"
   ];
 
@@ -100,7 +102,6 @@
   boot = {
     kernelModules = [ "kvm-amd" ];
     supportedFilesystems = [ "ntfs" ];
-    loader.timeout = lib.mkForce null;
   };
 
   system.stateVersion = "24.05";
